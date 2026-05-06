@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SellerPro - Showroom Portal</title>
+    <!-- Preconnect for fast DNS lookup -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://unpkg.com">
+    <!-- Google Fonts: display=swap prevents invisible text during load -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <!-- Local compiled CSS: loads instantly from disk -->
+    <link href="tailwind.css" rel="stylesheet">
+    <!-- Font Awesome: non-blocking load -->
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"></noscript>
+    <!-- Leaflet: non-blocking CSS, deferred JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></noscript>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+    <style>
+        /* --- PAGE LOADING SPINNER --- */
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+
+        #page-loader.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 56px;
+            height: 56px;
+            border: 4px solid rgba(52, 211, 153, 0.15);
+            border-top-color: #34d399;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* -------------------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism */
+        .glass-nav {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .glass-input {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.3s;
+        }
+
+        .glass-input:focus {
+            border-color: #34d399;
+            outline: none;
+        }
+
+        .dash-nav-btn.active {
+            color: #34d399;
+            border-bottom: 2px solid #34d399;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #branch-map,
+        #profile-map,
+        #signup-map,
+        #svc-map {
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        /* Gallery Styles */
+        .thumbnail.active {
+            border-color: #34d399;
+            opacity: 1;
+        }
+
+        .thumbnail {
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+
+        .thumbnail:hover {
+            opacity: 1;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+
+<body class="flex flex-col">
+    <!-- Page Loader: renders instantly, removed when JS initializes -->
+    <div id="page-loader">
+        <div class="loader-ring"></div>
+        <p style="color:#34d399;font-size:12px;margin-top:14px;font-weight:600;letter-spacing:0.05em;">LOADING...</p>
+    </div>
+
+    <div
+        class="bg-fixed-layer fixed top-0 left-0 w-full h-full z-[-2] flex justify-center items-center overflow-hidden">
+        <!-- Leaves Animation for Visual Interest -->
+        <div
+            class="leaves absolute w-full h-screen overflow-hidden flex justify-center items-center z-1 pointer-events-none">
+            <div class="set absolute w-full h-full top-0 left-0">
+                <div style="left: 20%; animation: animateLeaves 20s linear infinite; position: absolute;"><i
+                        class="fa-solid fa-sack-dollar text-2xl text-emerald-400 opacity-60"></i></div>
+                <div style="left: 50%; animation: animateLeaves 14s linear infinite; position: absolute;"><i
+                        class="fa-solid fa-tag text-2xl text-white opacity-60"></i></div>
+                <div style="left: 70%; animation: animateLeaves 12s linear infinite; position: absolute;"><i
+                        class="fa-solid fa-percent text-2xl text-emerald-200 opacity-60"></i></div>
+                <div style="left: 5%;  animation: animateLeaves 15s linear infinite; position: absolute;"><i
+                        class="fa-solid fa-car-side text-2xl text-blue-300 opacity-60"></i></div>
+                <div style="left: 85%; animation: animateLeaves 18s linear infinite; position: absolute;"><i
+                        class="fa-solid fa-money-bill-wave text-2xl text-emerald-400 opacity-60"></i></div>
+                <div style="left: 90%; animation: animateLeaves 12s linear infinite; position: absolute;"><i
+                        class="fa-solid fa-clipboard-check text-2xl text-white opacity-60"></i></div>
+            </div>
+        </div>
+        <style>
+            @keyframes animateLeaves {
+                0% {
+                    opacity: 0;
+                    top: -10%;
+                    transform: translateX(20px) rotate(0deg);
+                }
+
+                100% {
+                    top: 110%;
+                    transform: translateX(20px) rotate(225deg);
+                }
+            }
+        </style>
+    </div>
+
+    <!-- ================= AUTH VIEW ================= -->
+    <div id="auth-view" class="glass-wrapper flex flex-col items-center justify-center min-h-screen relative w-full">
+        <nav class="glass-nav px-6 py-4 flex justify-between items-center fixed top-0 w-full z-50">
+            <div class="flex items-center gap-2">
+                <div class="bg-emerald-600 text-white p-2 rounded-lg shadow-lg shadow-emerald-600/30"><i
+                        class="fa-solid fa-store"></i></div>
+                <h1 class="text-xl font-bold text-white tracking-wide">Seller<span class="text-emerald-400">Pro</span>
+                </h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Premium Theme Toggle Pill -->
+                <div class="relative" title="Switch Theme">
+                    <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                        <div class="theme-toggle-stars">
+                            <span></span><span style="width:3px;height:3px"></span><span></span>
+                        </div>
+                        <div class="theme-toggle-sun">☀</div>
+                        <div class="theme-toggle-knob">
+                            <i class="fa-solid fa-moon theme-icon"></i>
+                        </div>
+                    </button>
+                </div>
+                <button onclick="openModal('login')"
+                    class="text-white hover:text-emerald-300 font-medium text-sm">Login</button>
+                <button onclick="openModal('signup')"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg shadow-emerald-600/30 transition">Start
+                    Selling</button>
+                <div class="h-6 w-px bg-white/20 mx-2"></div>
+                <a href="index.html" class="text-sm text-gray-300 hover:text-white flex items-center gap-2"><i
+                        class="fa-solid fa-house"></i> Home</a>
+            </div>
+        </nav>
+
+        <main class="flex-grow flex items-center justify-center p-6 relative z-10 w-full mt-16 max-w-7xl">
+            <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8 text-center lg:text-left">
+                    <div>
+                        <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight drop-shadow-lg">
+                            Sell Cars Faster with <br><span class="text-emerald-400">Digital Showroom</span>
+                        </h1>
+                        <p class="text-lg text-gray-200 mt-4 max-w-lg mx-auto lg:mx-0">
+                            Manage inventory, track leads, and close deals online. Join the #1 marketplace for car
+                            dealers.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div
+                            class="glass-card p-4 flex items-start gap-3 hover:bg-white/10 transition cursor-default text-left">
+                            <div class="bg-white/10 p-2 rounded-full text-white border border-white/20"><i
+                                    class="fa-solid fa-globe text-xl text-emerald-300"></i></div>
+                            <div>
+                                <h3 class="font-bold text-white">Global Reach</h3>
+                                <p class="text-xs text-gray-300">Sell beyond your city.</p>
+                            </div>
+                        </div>
+                        <div
+                            class="glass-card p-4 flex items-start gap-3 hover:bg-white/10 transition cursor-default text-left">
+                            <div class="bg-white/10 p-2 rounded-full text-white border border-white/20"><i
+                                    class="fa-solid fa-clipboard-check text-xl text-emerald-300"></i></div>
+                            <div>
+                                <h3 class="font-bold text-white">Inventory Mgr</h3>
+                                <p class="text-xs text-gray-300">Easy stock updates.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="openModal('signup')"
+                        class="bg-white text-gray-900 px-8 py-4 rounded-full font-bold text-lg shadow-xl hover:scale-105 transition transform flex items-center gap-2 mx-auto lg:mx-0">Create
+                        Showroom <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </main>
+
+        <!-- AUTH MODAL -->
+        <div id="auth-modal"
+            class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 fade-in">
+            <div class="glass-card w-full max-w-lg p-8 relative max-h-[90vh] overflow-y-auto">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                        class="fa-solid fa-xmark text-2xl"></i></button>
+                <h2 id="modal-title" class="text-3xl font-bold text-center mb-2 text-white">Dealer Login</h2>
+                <p class="text-center text-white/50 text-sm mb-6" id="modal-desc">Manage your digital showroom</p>
+
+                <!-- LOGIN FORM -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-300 uppercase mb-1 ml-1">Dealer ID /
+                            Contact</label>
+                        <input type="text" id="loginContact" required placeholder="Mobile or Email"
+                            class="glass-input w-full p-3 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-300 uppercase mb-1 ml-1">Password</label>
+                        <input type="password" id="loginPass" required placeholder="Password"
+                            class="glass-input w-full p-3 rounded-xl">
+                    </div>
+                    <button
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-600/30">Enter
+                        Showroom</button>
+                    <p class="text-center text-sm text-white/60">New? <a onclick="switchMode('signup')"
+                            class="text-emerald-400 font-bold cursor-pointer hover:text-white">Open Showroom</a></p>
+                </form>
+
+                <!-- SIGNUP FORM (Expanded) -->
+                <form id="form-signup" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+                    <input type="hidden" id="regLat">
+                    <input type="hidden" id="regLng">
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Owner
+                                Name</label><input type="text" id="regName" placeholder="Full Name"
+                                class="glass-input w-full p-3 rounded-xl" required></div>
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Showroom
+                                Name</label><input type="text" id="regShowroom" placeholder="Dealership Name"
+                                class="glass-input w-full p-3 rounded-xl" required></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Mobile</label><input
+                                type="text" id="regContact" placeholder="Mobile Number"
+                                class="glass-input w-full p-3 rounded-xl"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')" required></div>
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Email</label><input
+                                type="email" id="regEmail" placeholder="Email Address"
+                                class="glass-input w-full p-3 rounded-xl" required></div>
+                    </div>
+
+                    <!-- Password Section -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Password</label><input
+                                type="password" id="regPass" placeholder="Create Password"
+                                class="glass-input w-full p-3 rounded-xl" required></div>
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Confirm</label><input
+                                type="password" id="regConfirmPass" placeholder="Confirm"
+                                class="glass-input w-full p-3 rounded-xl" required></div>
+                    </div>
+
+                    <!-- LOCATION SECTION -->
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10 mt-2">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-sm font-bold text-emerald-300">Showroom Location</label>
+                            <button type="button" onclick="detectLocation('signup')"
+                                class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded flex items-center gap-1 transition">
+                                <i class="fa-solid fa-location-crosshairs"></i> Detect Me
+                            </button>
+                        </div>
+
+                        <div id="signup-map" class="mb-3"></div>
+                        <p class="text-[10px] text-gray-400 mb-3 text-center">Click on map or use "Detect Me" to
+                            auto-fill details.</p>
+
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">State</label><input
+                                    type="text" id="regState" class="glass-input w-full p-2 rounded-lg text-sm"
+                                    onblur="updateMapFromInputs('signup')"></div>
+                            <div><label
+                                    class="block text-xs font-bold text-gray-400 uppercase mb-1">District</label><input
+                                    type="text" id="regDistrict" class="glass-input w-full p-2 rounded-lg text-sm"
+                                    onblur="updateMapFromInputs('signup')"></div>
+                        </div>
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">City /
+                                Town</label><input type="text" id="regCity"
+                                class="glass-input w-full p-2 rounded-lg text-sm"
+                                onblur="updateMapFromInputs('signup')"></div>
+                    </div>
+
+                    <button
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-600/30 mt-2">Register
+                        Dealership</button>
+                    <p class="text-center text-sm text-white/60">Registered? <a onclick="switchMode('login')"
+                            class="text-emerald-400 font-bold cursor-pointer hover:text-white">Login</a></p>
+                </form>
+            </div>
+        </div>
+        <!-- Footer on Auth Page -->
+        <footer class="border-t border-white/5 py-12 px-6 w-full mt-auto relative z-10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-10">
+                <div class="text-center md:text-left md:w-1/3">
+                    <div class="flex items-center gap-2 mb-4 justify-center md:justify-start">
+                        <div
+                            class="bg-gradient-to-tr from-emerald-500 to-teal-400 text-white p-2 rounded-lg shadow-lg shadow-emerald-500/20">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white">SellerPro</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed">&copy; 2024 CarTrade Inc.<br>Empowering car dealers
+                        with digital tools.</p>
+                </div>
+
+                <div class="flex flex-wrap justify-center md:justify-end gap-12 md:w-2/3">
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Company</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="about.html" class="hover:text-emerald-400 transition font-medium">About Us</a>
+                            </li>
+                            <li><a href="support.html?role=seller"
+                                    class="hover:text-emerald-400 transition font-medium">Support Center</a></li>
+                            <li><a href="privacy.html" class="hover:text-emerald-400 transition font-medium">Privacy
+                                    Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Partner Portals</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="seller.html"
+                                    class="hover:text-emerald-400 transition font-bold text-emerald-400">Seller
+                                    Dashboard</a></li>
+                            <li><a href="mechanic.html" class="hover:text-emerald-400 transition">Mechanic Dashboard</a>
+                            </li>
+                            <li><a href="rental.html" class="hover:text-emerald-400 transition">Rental Dashboard</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= DASHBOARD VIEW ================= -->
+    <div id="dashboard-view" class="min-h-screen flex flex-col hidden relative z-10">
+        <nav class="glass-nav px-6 py-4 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto w-full flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="relative group cursor-pointer"
+                        onclick="document.getElementById('profLogoUpload').click()">
+                        <img id="dash-logo" src="https://via.placeholder.com/40"
+                            class="w-10 h-10 rounded-lg object-cover border border-emerald-500/50">
+                        <div
+                            class="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <i class="fa-solid fa-camera text-xs"></i>
+                        </div>
+                        <input type="file" id="profLogoUpload" class="hidden" accept="image/*"
+                            onchange="handleLogoUpload(this)">
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold leading-none text-white">Seller<span
+                                class="text-emerald-400">Pro</span></h1>
+                        <span class="text-xs text-gray-400" id="dash-showroom-name">Showroom Admin</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div class="flex gap-6 overflow-x-auto hide-scrollbar">
+                        <button onclick="switchDashTab('home')"
+                            class="dash-nav-btn active text-sm font-medium text-gray-300 hover:text-white transition pb-1"
+                            id="btn-home">Overview</button>
+                        <button onclick="switchDashTab('inventory')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1"
+                            id="btn-inventory">Inventory</button>
+                        <button onclick="switchDashTab('bookings')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1"
+                            id="btn-bookings">Test Drives</button>
+                        <button onclick="switchDashTab('reviews')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1"
+                            id="btn-reviews">Reviews</button>
+
+                        <button onclick="switchDashTab('showrooms')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1"
+                            id="btn-showrooms">My Showrooms</button>
+                        <button onclick="switchDashTab('profile')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1"
+                            id="btn-profile">Profile</button>
+                    </div>
+                    <div class="relative" title="Switch Theme">
+                        <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                            <div class="theme-toggle-stars">
+                                <span></span><span style="width:3px;height:3px"></span><span></span>
+                            </div>
+                            <div class="theme-toggle-sun">☀</div>
+                            <div class="theme-toggle-knob">
+                                <i class="fa-solid fa-moon theme-icon"></i>
+                            </div>
+                        </button>
+                    </div>
+                    <button onclick="handleLogout()" class="text-gray-400 hover:text-white ml-2" title="Logout"><i
+                            class="fa-solid fa-power-off text-lg"></i></button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto w-full p-6 flex-grow">
+            <!-- TAB 1: OVERVIEW -->
+            <div id="tab-home" class="dash-tab fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-card p-6 border-l-4 border-emerald-500">
+                        <p class="text-emerald-200 text-sm mb-1">Cars Listed</p>
+                        <h2 class="text-4xl font-black text-white" id="stat-count">0</h2>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-blue-500">
+                        <p class="text-blue-200 text-sm mb-1">Total Value</p>
+                        <h2 class="text-4xl font-black text-white" id="stat-value">₹0</h2>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-yellow-500">
+                        <p class="text-yellow-200 text-sm mb-1">Test Drives</p>
+                        <h2 class="text-4xl font-black text-white" id="stat-drives">0</h2>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-purple-500">
+                        <p class="text-purple-200 text-sm mb-1">Rating</p>
+                        <h2 class="text-4xl font-black text-white" id="stat-rating">0.0</h2>
+                    </div>
+                </div>
+                <div class="glass-card p-8 text-center mb-8">
+                    <h3 class="text-2xl font-bold text-white mb-2">Welcome to your Dashboard</h3>
+                    <p class="text-gray-400">Select "Inventory" to start listing your cars for sale.</p>
+                </div>
+
+                <!-- Theme Management Section -->
+                <div class="glass-card p-6 border border-white/10">
+                    <h3 class="text-xl font-bold text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-palette text-emerald-400"></i> Theme Management (UI/UX)
+                    </h3>
+                    <p class="text-gray-400 text-sm mb-6">
+                        Personalize your dashboard experience. The selected theme preference is saved automatically
+                        across all sessions to maintain consistency.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white/5 border border-white/10 p-5 rounded-xl hover:bg-white/10 transition cursor-pointer flex items-start gap-4"
+                            onclick="setThemePreference('light')">
+                            <div
+                                class="w-12 h-12 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500 shrink-0">
+                                <i class="fa-solid fa-sun text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">Light Theme</h4>
+                                <p class="text-xs text-gray-400">Default mode with a bright, clean, and softer interface
+                                    for daytime usage.</p>
+                            </div>
+                        </div>
+                        <div class="bg-black/40 border border-white/10 p-5 rounded-xl hover:bg-black/60 transition cursor-pointer flex items-start gap-4"
+                            onclick="setThemePreference('dark')">
+                            <div
+                                class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+                                <i class="fa-solid fa-moon text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">Dark Theme</h4>
+                                <p class="text-xs text-gray-400">A dark-colored interface that reduces eye strain,
+                                    especially during night usage.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: INVENTORY -->
+            <div id="tab-inventory" class="dash-tab hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white">Car Inventory</h2>
+                    <button onclick="openAddCarModal()"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> List New Car
+                    </button>
+                </div>
+                <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="col-span-full text-center py-20 text-gray-500"><i
+                            class="fa-solid fa-spinner fa-spin text-2xl"></i> Loading...</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: TEST DRIVES / BOOKINGS -->
+            <div id="tab-bookings" class="dash-tab hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white">Test Drive Requests</h2>
+                    <button onclick="fetchTestDrives()"
+                        class="text-sm bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white transition"><i
+                            class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Column 1: New Requests -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <h3 class="text-yellow-400 text-sm font-bold uppercase tracking-wider mb-2">Pending Requests
+                        </h3>
+                        <div id="td-pending-list" class="space-y-3">
+                            <div class="text-center text-gray-500 py-4">Loading...</div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Scheduled -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <h3 class="text-emerald-400 text-sm font-bold uppercase tracking-wider mb-2">Scheduled Drives
+                        </h3>
+                        <div id="td-approved-list" class="space-y-3">
+                            <div class="text-center text-gray-500 py-4">Loading...</div>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: History -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <h3 class="text-gray-400 text-sm font-bold uppercase tracking-wider mb-2">History</h3>
+                        <div class="bg-black/20 rounded-xl overflow-hidden">
+                            <table class="w-full text-left text-xs">
+                                <tbody id="td-history-list" class="divide-y divide-white/5 text-gray-400">
+                                    <tr>
+                                        <td class="p-4 text-center">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: REVIEWS -->
+            <div id="tab-reviews" class="dash-tab hidden fade-in">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-white">Client Reviews</h2>
+                    <div class="glass-card px-4 py-2 flex items-center gap-2">
+                        <span class="text-gray-400 text-sm">Overall:</span>
+                        <span class="text-yellow-400 font-bold text-lg" id="overall-review-rating">0.0</span>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                    </div>
+                </div>
+                <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="col-span-full text-center py-10 text-gray-500">Loading reviews...</div>
+                </div>
+            </div>
+
+
+
+            <!-- TAB 6: MY SHOWROOMS -->
+            <div id="tab-showrooms" class="dash-tab hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">My Showrooms</h2>
+                        <p class="text-gray-400 text-sm">Manage your different locations</p>
+                    </div>
+                    <button onclick="openAddBranchModal()"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add New Branch
+                    </button>
+                </div>
+
+                <div id="branches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Branches will be injected here -->
+                </div>
+            </div>
+
+            <!-- TAB 7: PROFILE -->
+            <div id="tab-profile" class="dash-tab hidden fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Left: Logo & Basic Info -->
+                    <div class="glass-card p-6 flex flex-col items-center text-center">
+                        <div class="relative group cursor-pointer w-32 h-32 mb-4"
+                            onclick="document.getElementById('profLogoUpload2').click()">
+                            <img id="prof-logo-preview" src="https://via.placeholder.com/150"
+                                class="w-full h-full rounded-full object-cover border-4 border-emerald-500/30">
+                            <div
+                                class="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition backdrop-blur-sm">
+                                <span class="text-white text-xs font-bold"><i class="fa-solid fa-camera"></i>
+                                    Change</span>
+                            </div>
+                            <input type="file" id="profLogoUpload2" class="hidden" accept="image/*"
+                                onchange="handleLogoUpload(this)">
+                        </div>
+                        <h2 class="text-xl font-bold text-white" id="prof-display-name">Showroom Name</h2>
+                        <p class="text-sm text-gray-400">Showroom ID: <span id="prof-id-display">...</span></p>
+                    </div>
+
+                    <!-- Right: Editable Form with Map -->
+                    <div class="lg:col-span-2 glass-card p-8">
+                        <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-2"><i
+                                class="fa-solid fa-pen-to-square text-emerald-400"></i> Edit Details</h2>
+                        <form onsubmit="updateProfile(event)" class="space-y-4">
+                            <input type="hidden" id="profLat">
+                            <input type="hidden" id="profLng">
+
+                            <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Showroom
+                                    Name</label><input type="text" id="profName"
+                                    class="glass-input w-full p-3 rounded-lg"></div>
+
+                            <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-bold text-emerald-300">Location Details</label>
+                                    <button type="button" onclick="detectLocation('profile')"
+                                        class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded flex items-center gap-1 transition">
+                                        <i class="fa-solid fa-location-crosshairs"></i> Locate Me
+                                    </button>
+                                </div>
+                                <div id="profile-map" class="mb-3"></div>
+                                <div class="grid grid-cols-2 gap-3 mb-3">
+                                    <div><label
+                                            class="block text-xs text-gray-400 font-bold uppercase mb-1">City</label><input
+                                            type="text" id="profCity" class="glass-input w-full p-2 rounded-lg"
+                                            onblur="updateMapFromInputs('profile')"></div>
+                                    <div><label
+                                            class="block text-xs text-gray-400 font-bold uppercase mb-1">State</label><input
+                                            type="text" id="profState" class="glass-input w-full p-2 rounded-lg"
+                                            onblur="updateMapFromInputs('profile')"></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div><label
+                                            class="block text-xs text-gray-400 font-bold uppercase mb-1">District</label><input
+                                            type="text" id="profDistrict" class="glass-input w-full p-2 rounded-lg"
+                                            onblur="updateMapFromInputs('profile')"></div>
+                                    <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">GST
+                                            Number</label><input type="text" id="profGst"
+                                            class="glass-input w-full p-2 rounded-lg"></div>
+                                </div>
+                            </div>
+
+                            <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Full
+                                    Address</label><textarea id="profAddress" class="glass-input w-full p-3 rounded-lg"
+                                    rows="2"></textarea></div>
+
+                            <button
+                                class="bg-emerald-600 text-white px-6 py-3 rounded-lg font-bold w-full shadow-lg hover:bg-emerald-500 transition">Update
+                                Profile</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/5 py-12 px-6 mt-12 relative z-10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-10">
+                <div class="text-center md:text-left md:w-1/3">
+                    <div class="flex items-center gap-2 mb-4 justify-center md:justify-start">
+                        <div
+                            class="bg-gradient-to-tr from-emerald-500 to-teal-400 text-white p-2 rounded-lg shadow-lg shadow-emerald-500/20">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white">SellerPro</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed">&copy; 2024 CarTrade Inc.<br>Empowering car dealers
+                        with digital tools.</p>
+                </div>
+
+                <div class="flex flex-wrap justify-center md:justify-end gap-12 md:w-2/3">
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Company</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="about.html" class="hover:text-emerald-400 transition font-medium">About Us</a>
+                            </li>
+                            <li><a href="support.html?role=seller"
+                                    class="hover:text-emerald-400 transition font-medium">Support Center</a></li>
+                            <li><a href="privacy.html" class="hover:text-emerald-400 transition font-medium">Privacy
+                                    Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Partner Portals</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="seller.html"
+                                    class="hover:text-emerald-400 transition font-bold text-emerald-400">Seller
+                                    Dashboard</a></li>
+                            <li><a href="mechanic.html" class="hover:text-emerald-400 transition">Mechanic Dashboard</a>
+                            </li>
+                            <li><a href="rental.html" class="hover:text-emerald-400 transition">Rental Dashboard</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ADD CAR MODAL -->
+    <div id="add-car-modal"
+        class="fixed inset-0 z-[150] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-2xl p-0 relative overflow-hidden flex flex-col max-h-[90vh]">
+            <div
+                class="bg-emerald-600/20 px-6 py-4 border-b border-white/10 flex justify-between items-center flex-shrink-0">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2" id="modal-car-title"><i
+                        class="fa-solid fa-car"></i> List New Car</h2>
+                <button onclick="closeAddCarModal()" class="text-white/60 hover:text-white transition"><i
+                        class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-grow">
+                <form id="car-form" onsubmit="handleCarSubmit(event)" class="space-y-4">
+                    <input type="hidden" id="carId">
+
+                    <!-- Basic Info -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Make</label><input
+                                type="text" id="carMake" placeholder="e.g. Toyota"
+                                class="glass-input w-full p-3 rounded-lg" required></div>
+                        <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Model</label><input
+                                type="text" id="carModel" placeholder="e.g. Fortuner"
+                                class="glass-input w-full p-3 rounded-lg" required></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Year</label><input
+                                type="number" id="carYear" class="glass-input w-full p-3 rounded-lg" required></div>
+                        <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Price (₹)</label><input
+                                type="number" id="carPrice" class="glass-input w-full p-3 rounded-lg" required></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Fuel</label><select
+                                id="carFuel" class="glass-input w-full p-3 rounded-lg">
+                                <option class="text-black">Petrol</option>
+                                <option class="text-black">Diesel</option>
+                                <option class="text-black">Electric</option>
+                                <option class="text-black">Hybrid</option>
+                            </select></div>
+                        <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">Gearbox</label><select
+                                id="carTrans" class="glass-input w-full p-3 rounded-lg">
+                                <option class="text-black">Manual</option>
+                                <option class="text-black">Automatic</option>
+                            </select></div>
+                        <div><label class="block text-xs text-gray-400 font-bold uppercase mb-1">KM Driven</label><input
+                                type="number" id="carKm" class="glass-input w-full p-3 rounded-lg"></div>
+                    </div>
+
+                    <!-- IMAGE GALLERY UPLOAD -->
+                    <div class="space-y-3">
+                        <label class="block text-xs text-gray-400 font-bold uppercase">Car Photos</label>
+
+                        <!-- Upload Box -->
+                        <div class="flex flex-col items-center justify-center border-2 border-dashed border-white/20 rounded-xl p-4 hover:bg-white/5 transition cursor-pointer"
+                            onclick="document.getElementById('carImg').click()">
+                            <input type="file" id="carImg" class="hidden" accept="image/*" multiple
+                                onchange="handleCarImages(this)">
+                            <div class="text-center">
+                                <i class="fa-solid fa-images text-2xl text-emerald-400 mb-1"></i>
+                                <p class="text-xs text-gray-300">Click to upload multiple images</p>
+                            </div>
+                        </div>
+
+                        <!-- Gallery Preview -->
+                        <div id="gallery-container" class="hidden space-y-2">
+                            <!-- Main View -->
+                            <div
+                                class="w-full h-56 bg-black/40 rounded-lg overflow-hidden border border-white/10 relative group">
+                                <img id="main-preview" src="" class="w-full h-full object-contain">
+                                <button type="button" onclick="removeCurrentImage()"
+                                    class="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition"><i
+                                        class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <!-- Thumbnails -->
+                            <div id="thumbnails" class="flex gap-2 overflow-x-auto pb-2 hide-scrollbar">
+                                <!-- Thumbnails injected here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="btn-save-car"
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-2">List
+                        Car for Sale</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD BRANCH MODAL -->
+    <div id="add-branch-modal"
+        class="fixed inset-0 z-[150] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-lg p-8 relative">
+            <button onclick="document.getElementById('add-branch-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-bold text-white mb-6">Add New Showroom Branch</h2>
+
+            <form onsubmit="handleAddBranch(event)" class="space-y-4">
+                <input type="hidden" id="branchLat">
+                <input type="hidden" id="branchLng">
+
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Branch Name</label><input type="text"
+                        id="branchName" class="glass-input w-full p-3 rounded-lg" required
+                        placeholder="e.g. City Center Branch"></div>
+
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-emerald-300">Location</label>
+                        <button type="button" onclick="detectBranchLocation()"
+                            class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded flex items-center gap-1">
+                            <i class="fa-solid fa-location-crosshairs"></i> Detect
+                        </button>
+                    </div>
+                    <div id="branch-map" class="mb-3"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="branchCity" class="glass-input w-full p-2 rounded-lg text-sm"
+                            placeholder="City" required>
+                        <input type="text" id="branchState" class="glass-input w-full p-2 rounded-lg text-sm"
+                            placeholder="State" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Contact No.</label><input type="tel"
+                            id="branchContact" class="glass-input w-full p-3 rounded-lg"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')" required></div>
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">District</label><input type="text"
+                            id="branchDistrict" class="glass-input w-full p-3 rounded-lg"></div>
+                </div>
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Full Address</label><textarea
+                        id="branchAddress" class="glass-input w-full p-3 rounded-lg" rows="2"></textarea></div>
+
+                <button
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition shadow-lg">Register
+                    Branch</button>
+            </form>
+        </div>
+    </div>
+
+
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:5500/api";
+
+        let carImages = []; // Array to store multiple base64 images
+
+        let selectedImageIndex = 0;
+
+        let isEditing = false;
+        let inventoryData = [];
+        let maps = { signup: null, profile: null };
+        let markers = { signup: null, profile: null };
+        let branchMap = null;
+        let branchMarker = null;
+
+
+
+
+        function openModal(type) { document.getElementById('auth-modal').classList.remove('hidden'); switchMode(type); }
+        function closeModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        function switchMode(type) {
+            document.getElementById('form-login').classList.toggle('hidden', type !== 'login');
+            document.getElementById('form-signup').classList.toggle('hidden', type !== 'signup');
+            document.getElementById('modal-title').innerText = type === 'login' ? "Dealer Login" : "New Showroom";
+            document.getElementById('modal-desc').innerText = type === 'login' ? "Manage your digital showroom" : "Register detailed location for better reach";
+            if (type === 'signup') setTimeout(() => initMap('signup'), 300);
+        }
+
+        // --- MAP FUNCTIONS ---
+        function initMap(type) {
+            const mapId = type === 'signup' ? 'signup-map' : 'profile-map';
+            const element = document.getElementById(mapId);
+            if (!element) return; // Guard clause
+
+            if (maps[type]) return;
+
+            maps[type] = L.map(mapId).setView([20.5937, 78.9629], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(maps[type]);
+
+            maps[type].on('click', async function (e) {
+                const { lat, lng } = e.latlng;
+                updateMarker(type, lat, lng);
+                await reverseGeocode(type, lat, lng);
+            });
+        }
+
+        function updateMarker(type, lat, lng) {
+            const prefix = type === 'signup' ? 'reg' : 'prof';
+            const latEl = document.getElementById(prefix + 'Lat');
+            const lngEl = document.getElementById(prefix + 'Lng');
+
+            if (latEl) latEl.value = lat;
+            if (lngEl) lngEl.value = lng;
+
+            if (maps[type]) {
+                if (markers[type]) markers[type].setLatLng([lat, lng]);
+                else markers[type] = L.marker([lat, lng]).addTo(maps[type]);
+                maps[type].setView([lat, lng], 13);
+            }
+        }
+
+        async function detectLocation(type) {
+            if (!navigator.geolocation) { alert("Geolocation not supported"); return; }
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                updateMarker(type, pos.coords.latitude, pos.coords.longitude);
+                await reverseGeocode(type, pos.coords.latitude, pos.coords.longitude);
+            }, () => alert("Location access denied."));
+        }
+
+        async function reverseGeocode(type, lat, lng) {
+            const prefix = type === 'signup' ? 'reg' : 'prof';
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                const data = await res.json();
+                if (data.address) {
+                    const addr = data.address;
+                    const stateEl = document.getElementById(prefix + 'State');
+                    const distEl = document.getElementById(prefix + 'District');
+                    const cityEl = document.getElementById(prefix + 'City');
+
+                    if (stateEl) stateEl.value = addr.state || '';
+                    if (distEl) distEl.value = addr.state_district || addr.district || '';
+                    if (cityEl) cityEl.value = addr.city || addr.town || addr.village || '';
+                }
+            } catch (e) { }
+        }
+
+        async function updateMapFromInputs(type) {
+            const prefix = type === 'signup' ? 'reg' : 'prof';
+            const stateEl = document.getElementById(prefix + 'State');
+            const distEl = document.getElementById(prefix + 'District');
+            const cityEl = document.getElementById(prefix + 'City');
+
+            if (stateEl && (distEl || cityEl)) {
+                const query = `${cityEl.value}, ${distEl.value}, ${stateEl.value}`;
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
+                    const data = await res.json();
+                    if (data.length > 0) {
+                        const { lat, lon } = data[0];
+                        updateMarker(type, lat, lon);
+                    }
+                } catch (e) { }
+            }
+        }
+
+        // --- AUTH & PROFILE ---
+        function handleLogoUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const dl = document.getElementById('dash-logo');
+                    const pl = document.getElementById('prof-logo-preview');
+                    if (dl) dl.src = e.target.result;
+                    if (pl) pl.src = e.target.result;
+                    window.newLogoData = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const contact = document.getElementById('loginContact').value;
+            const password = document.getElementById('loginPass').value;
+            try {
+                const res = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contact, password, role: 'seller' })
+                });
+                const result = await res.json();
+                if (res.ok && result.role === 'seller') {
+                    localStorage.setItem('seller_user_id', result.user_id);
+                    const nameEl = document.getElementById('dash-showroom-name');
+                    if (nameEl) nameEl.innerText = result.showroom_name || "Showroom Manager";
+
+                    const authView = document.getElementById('auth-view');
+                    const dashView = document.getElementById('dashboard-view');
+
+                    if (authView) authView.classList.add('hidden');
+                    if (dashView) dashView.classList.remove('hidden');
+
+                    switchDashTab('home'); fetchInventory();
+                } else { alert("Login Failed: " + (result.error || "Access Denied")); }
+            } catch { alert("Server Error"); }
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const showroom = document.getElementById('regShowroom').value;
+            const contact = document.getElementById('regContact').value;
+            const email = document.getElementById('regEmail').value;
+            const pass = document.getElementById('regPass').value;
+            const confirm = document.getElementById('regConfirmPass').value;
+
+            if (pass !== confirm) { alert("Passwords do not match!"); return; }
+
+            const userData = {
+                name, showroom_name: showroom, contact, email, password: pass, role: 'seller',
+                state: document.getElementById('regState').value,
+                district: document.getElementById('regDistrict').value,
+                city: document.getElementById('regCity').value,
+                latitude: document.getElementById('regLat').value,
+                longitude: document.getElementById('regLng').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userData)
+                });
+                if (res.ok) { alert("Showroom Registered! Please Login."); switchMode('login'); }
+                else { alert("Registration Failed"); }
+            } catch { alert("Server Error"); }
+        }
+
+        function handleLogout() { localStorage.removeItem('seller_user_id'); location.reload(); }
+
+        // --- DASHBOARD ---
+        function switchDashTab(tabName) {
+            document.querySelectorAll('.dash-tab').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.dash-nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            const tab = document.getElementById('tab-' + tabName);
+            const btn = document.getElementById('btn-' + tabName);
+
+            if (tab) tab.classList.remove('hidden');
+            if (btn) btn.classList.add('active');
+
+            if (tabName === 'inventory') fetchInventory();
+            if (tabName === 'profile') {
+                fetchProfile();
+                setTimeout(() => initMap('profile'), 300);
+            }
+            if (tabName === 'bookings') fetchTestDrives();
+            if (tabName === 'reviews') fetchReviews();
+            if (tabName === 'showrooms') fetchBranches();
+
+            if (tabName === 'home') {
+                fetchInventory();
+                fetchTestDrives();
+                fetchReviews();
+            }
+        }
+
+        // --- INVENTORY LOGIC ---
+        function openAddCarModal() {
+            document.getElementById('add-car-modal').classList.remove('hidden');
+            document.getElementById('car-form').reset();
+            document.getElementById('modal-car-title').innerHTML = '<i class="fa-solid fa-car"></i> List New Car';
+            document.getElementById('btn-save-car').innerText = "List Car for Sale";
+
+            carImages = [];
+            selectedImageIndex = 0;
+            updateGalleryUI();
+
+            isEditing = false;
+        }
+
+        function closeAddCarModal() { document.getElementById('add-car-modal').classList.add('hidden'); }
+
+        function handleCarImages(input) {
+            if (input.files && input.files.length > 0) {
+                Array.from(input.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const img = new Image(); img.src = e.target.result;
+                        img.onload = function () {
+                            const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                            const MAX_WIDTH = 800; const MAX_HEIGHT = 600;
+                            let width = img.width; let height = img.height;
+                            if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; } }
+                            else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; } }
+                            canvas.width = width; canvas.height = height; ctx.drawImage(img, 0, 0, width, height);
+                            carImages.push(canvas.toDataURL('image/jpeg', 0.7));
+                            updateGalleryUI();
+                        }
+                    }
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        function updateGalleryUI() {
+            const container = document.getElementById('gallery-container');
+            const mainPreview = document.getElementById('main-preview');
+            const thumbnails = document.getElementById('thumbnails');
+
+            if (carImages.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            if (selectedImageIndex >= carImages.length) selectedImageIndex = carImages.length - 1;
+            if (selectedImageIndex < 0) selectedImageIndex = 0;
+
+            mainPreview.src = carImages[selectedImageIndex];
+            thumbnails.innerHTML = carImages.map((img, idx) => `
+                <img src="${img}" 
+                     class="thumbnail w-16 h-16 object-cover rounded-md border-2 ${idx === selectedImageIndex ? 'border-emerald-500 opacity-100' : 'border-transparent opacity-60'} cursor-pointer hover:opacity-100"
+                     onclick="selectImage(${idx})">
+            `).join('');
+        }
+
+        function selectImage(index) {
+            selectedImageIndex = index;
+            updateGalleryUI();
+        }
+
+        function removeCurrentImage() {
+            carImages.splice(selectedImageIndex, 1);
+            updateGalleryUI();
+        }
+
+        async function handleCarSubmit(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('seller_user_id');
+            const imagePayload = JSON.stringify(carImages);
+
+            const carData = {
+                showroom_id: uid,
+                make: document.getElementById('carMake').value,
+                model: document.getElementById('carModel').value,
+                year: document.getElementById('carYear').value,
+                price: document.getElementById('carPrice').value,
+                fuel_type: document.getElementById('carFuel').value,
+                transmission: document.getElementById('carTrans').value,
+                km_driven: document.getElementById('carKm').value || 0,
+                description: document.getElementById('carDesc') ? document.getElementById('carDesc').value : '',
+                image: imagePayload
+            };
+
+            if (isEditing) carData.id = document.getElementById('carId').value;
+            const method = isEditing ? 'PUT' : 'POST';
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/inventory`, {
+                    method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(carData)
+                });
+                const result = await res.json();
+                if (res.ok) { alert("Car listed successfully!"); closeAddCarModal(); fetchInventory(); }
+                else { alert("Error saving car: " + (result.error || "Unknown error")); }
+            } catch(err) { alert("Server Error: " + err.message); }
+        }
+
+        async function fetchInventory() {
+            const uid = localStorage.getItem('seller_user_id');
+            const grid = document.getElementById('inventory-grid');
+            if (!grid) return;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/inventory?showroom_id=${uid}`);
+                let data = [];
+                if (res.ok) data = await res.json();
+                inventoryData = data;
+
+                const statCount = document.getElementById('stat-count');
+                const statValue = document.getElementById('stat-value');
+
+                if (statCount) statCount.innerText = data.length;
+
+                const totalVal = data.reduce((acc, c) => acc + parseFloat(c.price || 0), 0);
+                if (statValue) statValue.innerText = "₹" + (totalVal / 100000).toFixed(1) + " L";
+
+                if (data.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500">No cars listed yet.</div>`; return; }
+
+                grid.innerHTML = data.map(c => {
+                    let displayImage = 'https://via.placeholder.com/400';
+                    let imgCount = 0;
+                    try {
+                        const parsed = JSON.parse(c.image);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            displayImage = parsed[0];
+                            imgCount = parsed.length;
+                        } else {
+                            displayImage = c.image || displayImage;
+                        }
+                    } catch (e) {
+                        displayImage = c.image || displayImage;
+                    }
+
+                    return `
+                    <div class="glass-card group hover:bg-white/10 transition duration-300 overflow-hidden relative">
+                         <div class="absolute top-2 right-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded border border-white/10 z-10">${c.status}</div>
+                         ${imgCount > 1 ? `<div class="absolute top-2 left-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded border border-white/10 z-10"><i class="fa-solid fa-images"></i> ${imgCount}</div>` : ''}
+                         <div class="h-48 relative overflow-hidden bg-gray-800">
+                            <img src="${displayImage}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-4">
+                                <h3 class="font-bold text-white">${c.make} ${c.model}</h3>
+                                <p class="text-xs text-gray-300">${c.year} • ${c.km_driven} km</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-emerald-400 font-bold text-xl">₹${c.price}</span>
+                                <div class="text-xs text-gray-400 bg-white/5 px-2 py-1 rounded">${c.fuel_type}</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="editCar(${c.id})" class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2 rounded-lg text-xs font-bold transition border border-white/10">Edit</button>
+                                <button onclick="deleteCar(${c.id})" class="flex-1 bg-white/10 hover:bg-red-500/20 text-white hover:text-red-300 py-2 rounded-lg text-xs font-bold transition border border-white/10">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `}).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        function editCar(id) {
+            const c = inventoryData.find(x => x.id === id); if (!c) return;
+            openAddCarModal(); isEditing = true;
+            document.getElementById('modal-car-title').innerText = "Edit Car Details";
+            document.getElementById('btn-save-car').innerText = "Update Car";
+
+            document.getElementById('carId').value = c.id;
+            document.getElementById('carMake').value = c.make;
+            document.getElementById('carModel').value = c.model;
+            document.getElementById('carYear').value = c.year;
+            document.getElementById('carPrice').value = c.price;
+            document.getElementById('carKm').value = c.km_driven;
+            document.getElementById('carFuel').value = c.fuel_type;
+
+            try {
+                const parsed = JSON.parse(c.image);
+                if (Array.isArray(parsed)) {
+                    carImages = parsed;
+                } else if (c.image) {
+                    carImages = [c.image];
+                }
+            } catch {
+                if (c.image) carImages = [c.image];
+            }
+            updateGalleryUI();
+        }
+
+        async function deleteCar(id) {
+            if (!confirm("Delete this listing?")) return;
+            try { await fetch(`${API_BASE_URL}/seller/inventory?id=${id}`, { method: 'DELETE' }); fetchInventory(); } catch { alert("Error"); }
+        }
+
+        async function fetchProfile() {
+            const uid = localStorage.getItem('seller_user_id');
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/profile?user_id=${uid}`);
+                const d = await res.json();
+                if (d.showroom_name) {
+                    document.getElementById('profName').value = d.showroom_name;
+                    document.getElementById('profCity').value = d.city || '';
+                    document.getElementById('profState').value = d.state || '';
+                    document.getElementById('profDistrict').value = d.district || '';
+                    document.getElementById('profAddress').value = d.address || '';
+                    document.getElementById('profGst').value = d.gst_number || '';
+                    document.getElementById('prof-display-name').innerText = d.showroom_name;
+                    document.getElementById('prof-id-display').innerText = d.id;
+                    if (d.logo_image) {
+                        const dashLogo = document.getElementById('dash-logo');
+                        if (dashLogo) dashLogo.src = d.logo_image;
+                        document.getElementById('prof-logo-preview').src = d.logo_image;
+                    }
+                    if (d.latitude) updateMarker('profile', d.latitude, d.longitude);
+                }
+            } catch { }
+        }
+
+        async function updateProfile(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('seller_user_id');
+            const data = {
+                user_id: uid,
+                showroom_name: document.getElementById('profName').value,
+                city: document.getElementById('profCity').value,
+                state: document.getElementById('profState').value,
+                district: document.getElementById('profDistrict').value,
+                address: document.getElementById('profAddress').value,
+                gst_number: document.getElementById('profGst').value,
+                latitude: document.getElementById('profLat').value,
+                longitude: document.getElementById('profLng').value
+            };
+            if (window.newLogoData) data.logo_image = window.newLogoData;
+
+            try {
+                await fetch(`${API_BASE_URL}/seller/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                alert("Profile Updated");
+                window.newLogoData = null; // Reset
+            } catch { alert("Error"); }
+        }
+
+        // --- FIX 1: TEST DRIVES APPROVE ---
+        async function fetchTestDrives() {
+            const uid = localStorage.getItem('seller_user_id');
+            const pList = document.getElementById('td-pending-list');
+            const aList = document.getElementById('td-approved-list');
+            const hList = document.getElementById('td-history-list');
+
+            if (pList) pList.innerHTML = '<div class="text-center text-gray-500 py-4">Loading...</div>';
+            if (aList) aList.innerHTML = '<div class="text-center text-gray-500 py-4">Loading...</div>';
+            if (hList) hList.innerHTML = '<tr><td class="p-4 text-center">Loading...</td></tr>';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/test_drives?showroom_id=${uid}`);
+                const data = await res.json();
+
+                if (pList) pList.innerHTML = '';
+                if (aList) aList.innerHTML = '';
+                if (hList) hList.innerHTML = '';
+
+                let pCount = 0, aCount = 0, hCount = 0;
+
+                const statDrives = document.getElementById('stat-drives');
+                if (statDrives) statDrives.innerText = data.length;
+
+                data.forEach(td => {
+                    if (td.status === 'Pending') {
+                        pCount++;
+                        if (pList) pList.innerHTML += `
+                        <div class="bg-white/5 p-4 rounded-xl border-l-4 border-yellow-500">
+                            <div class="flex justify-between items-start mb-2">
+                                <div><h4 class="font-bold text-white text-sm">${td.car_model}</h4><p class="text-xs text-gray-400">${td.user_name}</p></div>
+                                <span class="bg-yellow-500/20 text-yellow-500 text-[10px] font-bold px-2 py-1 rounded">NEW</span>
+                            </div>
+                            <div class="text-xs text-gray-300 mb-3 space-y-1">
+                                <p><i class="fa-regular fa-calendar text-gray-500 mr-2"></i> ${new Date(td.preferred_date).toLocaleDateString()}</p>
+                                <p><i class="fa-regular fa-clock text-gray-500 mr-2"></i> ${td.preferred_time}</p>
+                                <p><i class="fa-solid fa-phone text-gray-500 mr-2"></i> ${td.user_phone}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="updateTestDriveStatus(${td.id}, 'Approved')" class="flex-1 bg-green-600 hover:bg-green-500 text-white text-xs font-bold py-2 rounded transition">Approve</button>
+                                <button onclick="updateTestDriveStatus(${td.id}, 'Rejected')" class="flex-1 bg-white/10 hover:bg-red-500/20 text-red-300 text-xs font-bold py-2 rounded transition border border-white/10">Reject</button>
+                            </div>
+                        </div>`;
+                    } else if (td.status === 'Approved') {
+                        aCount++;
+                        if (aList) aList.innerHTML += `
+                        <div class="bg-white/5 p-4 rounded-xl border-l-4 border-emerald-500">
+                             <div class="flex justify-between items-start mb-2">
+                                <div><h4 class="font-bold text-white text-sm">${td.car_model}</h4><p class="text-xs text-gray-400">Client: ${td.user_name}</p></div>
+                                <a href="tel:${td.user_phone}" class="bg-emerald-500/20 text-emerald-400 p-2 rounded-full hover:bg-emerald-500/40 transition"><i class="fa-solid fa-phone text-xs"></i></a>
+                            </div>
+                             <div class="text-xs text-gray-300 mb-3">
+                                <p class="mb-1"><i class="fa-regular fa-clock text-gray-500 mr-2"></i> Schedule: ${new Date(td.preferred_date).toLocaleDateString()} @ ${td.preferred_time}</p>
+                            </div>
+                            <button onclick="updateTestDriveStatus(${td.id}, 'Completed')" class="w-full bg-white/10 hover:bg-blue-600 hover:text-white text-gray-300 text-xs font-bold py-2 rounded transition border border-white/10">Mark Completed</button>
+                        </div>`;
+                    } else {
+                        hCount++;
+                        let statusColor = td.status === 'Completed' ? 'text-emerald-400' : 'text-red-400';
+                        if (hList) hList.innerHTML += `
+                        <tr class="hover:bg-white/5 border-b border-white/5">
+                            <td class="p-3">
+                                <p class="font-bold text-white">${td.car_model}</p>
+                                <p class="text-[10px] text-gray-500">${new Date(td.preferred_date).toLocaleDateString()}</p>
+                            </td>
+                            <td class="p-3 text-right">
+                                <span class="text-xs font-bold ${statusColor}">${td.status}</span>
+                                <p class="text-[10px] text-gray-500">${td.user_name}</p>
+                            </td>
+                        </tr>`;
+                    }
+                });
+
+                if (pCount === 0 && pList) pList.innerHTML = '<div class="text-center text-gray-600 text-sm py-4">No pending requests</div>';
+                if (aCount === 0 && aList) aList.innerHTML = '<div class="text-center text-gray-600 text-sm py-4">No scheduled drives</div>';
+                if (hCount === 0 && hList) hList.innerHTML = '<tr><td class="p-4 text-center text-gray-600">No history yet.</td></tr>';
+
+            } catch (e) { console.error(e); }
+        }
+
+        async function updateTestDriveStatus(id, status) {
+            if (!confirm(`Mark this test drive as ${status}?`)) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/test_drive/status`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ test_drive_id: id, status: status })
+                });
+                if (res.ok) {
+                    alert("Status Updated");
+                    fetchTestDrives();
+                } else {
+                    alert("Update Failed");
+                }
+            } catch (e) { console.error(e); alert("Server Error"); }
+        }
+
+        // --- REVIEWS LOGIC (FIXED) ---
+        async function fetchReviews() {
+            const uid = localStorage.getItem('seller_user_id');
+            const grid = document.getElementById('reviews-grid');
+            if (!grid) return;
+
+            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Loading reviews...</div>';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/reviews?showroom_id=${uid}&_t=${Date.now()}`);
+                if (!res.ok) throw new Error("Failed to fetch");
+
+                const data = await res.json();
+                const ratingEl = document.getElementById('overall-review-rating');
+                const statRating = document.getElementById('stat-rating');
+
+                if (ratingEl) ratingEl.innerText = data.average_rating || "0.0";
+                if (statRating) statRating.innerText = data.average_rating || "0.0";
+
+                if (!data.reviews || data.reviews.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center py-20 bg-white/5 rounded-xl border border-dashed border-white/10 text-gray-400">No reviews yet.</div>';
+                    return;
+                }
+
+                grid.innerHTML = data.reviews.map(r => `
+                    <div class="glass-card p-5 relative">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center text-white font-bold text-sm">
+                                    ${(r.user_name || 'A').charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-sm">${r.user_name || 'Anonymous'}</h4>
+                                    <p class="text-[10px] text-gray-400">Posted on ${new Date(r.created_at).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded text-xs text-yellow-400 font-bold border border-white/10">
+                                <span>${r.rating}.0</span> <i class="fa-solid fa-star text-[10px]"></i>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed italic">"${r.comment}"</p>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error(error);
+                grid.innerHTML = '<div class="col-span-full text-center text-red-400">Failed to load reviews. Check server connection.</div>';
+            }
+        }
+
+        // --- BRANCH LOGIC (NEW) ---
+        async function fetchBranches() {
+            const uid = localStorage.getItem('seller_user_id');
+            const grid = document.getElementById('branches-grid');
+            if (!grid) return;
+
+            // First get Main profile details
+            const profileRes = await fetch(`${API_BASE_URL}/seller/profile?user_id=${uid}`);
+            const profile = await profileRes.json();
+
+            // Get Sub Branches
+            const branchRes = await fetch(`${API_BASE_URL}/seller/branches?showroom_id=${uid}`);
+            const branches = await branchRes.json();
+
+            let html = `
+                <div class="glass-card relative overflow-hidden border border-emerald-500/30">
+                    <div class="absolute top-0 right-0 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">HQ</div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-white mb-1">${profile.showroom_name || 'Main Showroom'}</h3>
+                        <p class="text-xs text-gray-400 mb-4 flex items-center gap-1"><i class="fa-solid fa-location-dot"></i> ${profile.city || 'Unknown'}</p>
+                        <div class="text-sm text-gray-300 space-y-1"><p>${profile.address || ''}</p></div>
+                    </div>
+                </div>`;
+
+            if (branches && branches.length > 0) {
+                html += branches.map(b => `
+                    <div class="glass-card relative overflow-hidden group">
+                        <button onclick="deleteBranch(${b.id})" class="absolute top-2 right-2 text-white/50 hover:text-red-400 transition z-10"><i class="fa-solid fa-trash"></i></button>
+                        <div class="h-32 bg-gray-800 relative">
+                             <div class="absolute inset-0 flex items-center justify-center text-white/20"><i class="fa-solid fa-store text-4xl"></i></div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="font-bold text-lg text-white mb-1">${b.branch_name}</h3>
+                            <p class="text-xs text-gray-400 mb-2"><i class="fa-solid fa-location-dot"></i> ${b.city}, ${b.state}</p>
+                            <p class="text-xs text-gray-500">${b.contact_number}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            grid.innerHTML = html;
+        }
+
+        function openAddBranchModal() {
+            document.getElementById('add-branch-modal').classList.remove('hidden');
+            setTimeout(() => {
+                if (!branchMap) {
+                    branchMap = L.map('branch-map').setView([20.5937, 78.9629], 5);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(branchMap);
+                    branchMap.on('click', function (e) {
+                        const { lat, lng } = e.latlng;
+                        if (branchMarker) branchMarker.setLatLng(e.latlng);
+                        else branchMarker = L.marker(e.latlng).addTo(branchMap);
+                        document.getElementById('branchLat').value = lat;
+                        document.getElementById('branchLng').value = lng;
+                    });
+                }
+            }, 300);
+        }
+
+        function detectBranchLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    const { latitude, longitude } = pos.coords;
+                    document.getElementById('branchLat').value = latitude;
+                    document.getElementById('branchLng').value = longitude;
+                    if (branchMap) {
+                        branchMap.setView([latitude, longitude], 13);
+                        if (branchMarker) branchMarker.setLatLng([latitude, longitude]);
+                        else branchMarker = L.marker([latitude, longitude]).addTo(branchMap);
+                    }
+
+                    // Reverse Geocode
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.address) {
+                                document.getElementById('branchCity').value = data.address.city || data.address.town || '';
+                                document.getElementById('branchState').value = data.address.state || '';
+                                document.getElementById('branchDistrict').value = data.address.state_district || '';
+                                document.getElementById('branchAddress').value = data.display_name;
+                            }
+                        });
+                });
+            }
+        }
+
+        async function handleAddBranch(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('seller_user_id');
+            const data = {
+                showroom_id: uid,
+                branch_name: document.getElementById('branchName').value,
+                city: document.getElementById('branchCity').value,
+                state: document.getElementById('branchState').value,
+                district: document.getElementById('branchDistrict').value,
+                address: document.getElementById('branchAddress').value,
+                contact_number: document.getElementById('branchContact').value,
+                latitude: document.getElementById('branchLat').value,
+                longitude: document.getElementById('branchLng').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/branches`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert("Branch Added!");
+                    document.getElementById('add-branch-modal').classList.add('hidden');
+                    fetchBranches();
+                } else { alert("Failed to add branch"); }
+            } catch { alert("Server Error"); }
+        }
+
+        async function deleteBranch(id) {
+            if (!confirm("Delete this branch?")) return;
+            try {
+                await fetch(`${API_BASE_URL}/seller/branches?id=${id}`, { method: 'DELETE' });
+                fetchBranches();
+            } catch { alert("Error"); }
+        }
+
+
+
+        // --- AUTH & INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const authView = document.getElementById('auth-view');
+            const dashView = document.getElementById('dashboard-view');
+
+            if (localStorage.getItem('seller_user_id')) {
+                if (authView) authView.classList.add('hidden');
+                if (dashView) dashView.classList.remove('hidden');
+                switchDashTab('home');
+            } else {
+                if (authView) authView.classList.remove('hidden');
+            }
+            // Hide loading screen
+            const loader = document.getElementById('page-loader');
+            if (loader) { loader.classList.add('fade-out'); setTimeout(() => loader.remove(), 500); }
+        });
+    </script>
+    <script src="theme.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            background: #333;
+            color: white;
+        }
+
+        .box {
+            background: #444;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: none;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .success {
+            background: #28a745;
+        }
+
+        .error {
+            background: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <h2>Admin Login Test</h2>
+        <input type="text" id="email" value="kalpana@gmail.com" placeholder="Email">
+        <input type="text" id="password" value="admin123" placeholder="Password">
+        <button onclick="testLogin()">Test Login</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function testLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const resDiv = document.getElementById('result');
+
+            resDiv.innerText = "Testing...";
+            resDiv.className = "";
+
+            try {
+                // Try localhost
+                const res = await fetch('http://127.0.0.1:5500/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contact: email, password: password, role: 'admin' })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    resDiv.innerText = "SUCCESS! " + JSON.stringify(data);
+                    resDiv.className = "success";
+                } else {
+                    resDiv.innerText = "FAILED: " + (data.error || res.statusText);
+                    resDiv.className = "error";
+                }
+            } catch (err) {
+                resDiv.innerText = "NETWORK ERROR: " + err.message + ". Is the server running? Is CORs blocking?";
+                resDiv.className = "error";
+            }
+        }
+    </script>
+</body>
+
+</html>

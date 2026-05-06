@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechanicPro - Partner Portal</title>
+    <!-- Preconnect for fast DNS lookup -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://unpkg.com">
+    <!-- Google Fonts: non-blocking -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <!-- Local compiled CSS: loads instantly from disk -->
+    <link href="tailwind.css" rel="stylesheet">
+    <!-- Font Awesome: non-blocking -->
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"></noscript>
+    <!-- Chart.js & Leaflet: fully deferred/non-blocking -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></noscript>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+    <style>
+        /* --- PAGE LOADING SPINNER --- */
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+
+        #page-loader.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 56px;
+            height: 56px;
+            border: 4px solid rgba(251, 146, 60, 0.15);
+            border-top-color: #f97316;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* -------------------------------- */
+        /* --- GLASSMORPHISM THEME --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Background & Animation Container */
+        .glass-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Fixed Background Layer */
+        .bg-fixed-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- FALLING TOOLS ANIMATION --- */
+        .leaves {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .leaves .set {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .leaves .set div {
+            position: absolute;
+            display: block;
+        }
+
+        .leaves .set div i {
+            font-size: 2.5rem;
+            opacity: 0.5;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
+        }
+
+        .leaves .set div:nth-child(1) {
+            left: 20%;
+            animation: animateLeaves 20s linear infinite;
+        }
+
+        .leaves .set div:nth-child(2) {
+            left: 50%;
+            animation: animateLeaves 14s linear infinite;
+        }
+
+        .leaves .set div:nth-child(3) {
+            left: 70%;
+            animation: animateLeaves 12s linear infinite;
+        }
+
+        .leaves .set div:nth-child(4) {
+            left: 5%;
+            animation: animateLeaves 15s linear infinite;
+        }
+
+        .leaves .set div:nth-child(5) {
+            left: 85%;
+            animation: animateLeaves 18s linear infinite;
+        }
+
+        .leaves .set div:nth-child(6) {
+            left: 90%;
+            animation: animateLeaves 12s linear infinite;
+        }
+
+        .leaves .set div:nth-child(7) {
+            left: 15%;
+            animation: animateLeaves 14s linear infinite;
+        }
+
+        .leaves .set div:nth-child(8) {
+            left: 60%;
+            animation: animateLeaves 15s linear infinite;
+        }
+
+        @keyframes animateLeaves {
+            0% {
+                opacity: 0;
+                top: -10%;
+                transform: translateX(20px) rotate(0deg);
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            20% {
+                transform: translateX(-20px) rotate(45deg);
+            }
+
+            40% {
+                transform: translateX(-20px) rotate(90deg);
+            }
+
+            60% {
+                transform: translateX(20px) rotate(180deg);
+            }
+
+            80% {
+                transform: translateX(-20px) rotate(45deg);
+            }
+
+            100% {
+                top: 110%;
+                transform: translateX(20px) rotate(225deg);
+            }
+        }
+
+        /* --- GLASS COMPONENTS --- */
+        .glass-nav {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+        }
+
+        .glass-input {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.3s;
+        }
+
+        .glass-input:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            outline: none;
+        }
+
+        .glass-input:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+        }
+
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-input option {
+            background: #1f2937;
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .dash-nav-btn {
+            white-space: nowrap;
+        }
+
+        .dash-nav-btn.active {
+            color: #f59e0b;
+            /* amber-500 */
+            border-bottom: 2px solid #f59e0b;
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #68D391;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #68D391;
+        }
+
+        /* SOS Animation */
+        .sos-alert-anim {
+            animation: sosPulse 1.5s infinite;
+        }
+
+        @keyframes sosPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 20px rgba(220, 38, 38, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+
+<body class="text-gray-200">
+    <!-- Page Loader: renders instantly, removed when JS initializes -->
+    <div id="page-loader">
+        <div class="loader-ring"></div>
+        <p style="color:#f97316;font-size:12px;margin-top:14px;font-weight:600;letter-spacing:0.05em;">LOADING...</p>
+    </div>
+
+    <!-- GLOBAL BACKGROUND -->
+    <div class="bg-fixed-layer">
+
+        <!-- Falling Tools -->
+        <div class="leaves">
+            <div class="set">
+                <div class="text-amber-500"><i class="fa-solid fa-wrench"></i></div>
+                <div class="text-white"><i class="fa-solid fa-gear"></i></div>
+                <div class="text-gray-400"><i class="fa-solid fa-screwdriver"></i></div>
+                <div class="text-amber-300"><i class="fa-solid fa-hammer"></i></div>
+                <div class="text-red-400"><i class="fa-solid fa-car-battery"></i></div>
+                <div class="text-white"><i class="fa-solid fa-oil-can"></i></div>
+                <div class="text-amber-500"><i class="fa-solid fa-truck-pickup"></i></div>
+                <div class="text-blue-300"><i class="fa-solid fa-toolbox"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SOS ALERT MODAL (UPDATED WITH MAP) ================= -->
+    <div id="sos-alert-modal"
+        class="fixed inset-0 z-[200] hidden flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div
+            class="glass-card max-w-2xl w-full p-6 text-center border-2 border-red-600 sos-alert-anim relative overflow-hidden flex flex-col md:flex-row gap-6">
+            <div class="absolute inset-0 bg-red-600/10 animate-pulse pointer-events-none"></div>
+
+            <!-- Left Side: Info -->
+            <div class="relative z-10 flex-1 text-left">
+                <div class="flex items-center gap-3 mb-4">
+                    <i class="fa-solid fa-tower-broadcast text-4xl text-red-500 animate-bounce"></i>
+                    <div>
+                        <h2 class="text-2xl font-black text-white leading-none">SOS ALERT!</h2>
+                        <p class="text-red-200 text-xs font-medium">Emergency Assistance Needed</p>
+                    </div>
+                </div>
+
+                <div class="bg-black/40 p-4 rounded-xl mb-4 border border-white/10">
+                    <p class="text-xs text-gray-400 mb-1">Issue Reported:</p>
+                    <p class="text-white font-bold text-lg mb-3" id="sos-issue">Engine Breakdown</p>
+                    <p class="text-xs text-gray-400 mb-1">Distance:</p>
+                    <p class="text-white font-mono text-sm" id="sos-distance">Calculating...</p>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <button onclick="acceptSOS()"
+                        class="w-full py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-bold shadow-lg shadow-green-600/30 transition">Accept
+                        Job</button>
+                    <button onclick="ignoreSOS()"
+                        class="w-full py-2 rounded-xl border border-white/20 hover:bg-white/10 text-sm transition">Ignore
+                        Alert</button>
+                </div>
+            </div>
+
+            <!-- Right Side: Map -->
+            <div
+                class="relative z-10 w-full md:w-1/2 h-64 md:h-auto bg-gray-800 rounded-xl overflow-hidden border border-white/20">
+                <div id="sos-map" class="w-full h-full"></div>
+                <a id="sos-navigate-btn" href="#" target="_blank"
+                    class="absolute bottom-3 right-3 bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-lg z-[500] hover:bg-blue-500 flex items-center gap-2">
+                    <i class="fa-solid fa-location-arrow"></i> Navigate
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PENDING APPROVAL SCREEN ================= -->
+    <div id="pending-approval-view"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xl bg-black/80">
+        <div
+            class="glass-card p-10 max-w-lg text-center shadow-2xl border border-yellow-500/30 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-yellow-500 animate-pulse"></div>
+
+            <div
+                class="w-24 h-24 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+                <i class="fa-solid fa-clock text-5xl text-yellow-500"></i>
+            </div>
+
+            <h2 class="text-3xl font-bold text-white mb-2">Profile Under Review</h2>
+            <p class="text-gray-300 mb-6">
+                Your shop profile is currently <strong>Pending Approval</strong>.
+                <br>Our admin team is reviewing your details.
+            </p>
+
+            <div class="bg-white/5 p-4 rounded-lg text-sm text-left mb-6 border border-white/10">
+                <p class="text-gray-400 mb-2"><i class="fa-solid fa-info-circle mr-2 text-blue-400"></i> What happens
+                    next?</p>
+                <ul class="list-disc pl-5 space-y-1 text-gray-300">
+                    <li>Admin verifies your shop details.</li>
+                    <li>You receive an email upon approval.</li>
+                    <li>Dashboard access will be unlocked automatically.</li>
+                </ul>
+            </div>
+
+            <div class="flex gap-4 justify-center">
+                <button onclick="checkStatus()"
+                    class="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-6 py-3 rounded-lg transition shadow-lg shadow-yellow-500/20">
+                    <i class="fa-solid fa-rotate mr-2"></i> Check Status
+                </button>
+                <button onclick="handleLogout()"
+                    class="bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-lg transition border border-white/10">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GLOBAL MODAL (MOVED OUTSIDE VIEW CONTAINERS) ================= -->
+    <div id="auth-modal"
+        class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-xl p-8 relative overflow-y-auto max-h-[90vh]">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-2xl"></i></button>
+
+            <div id="auth-content">
+                <h2 id="modal-title" class="text-3xl font-bold text-center mb-2 text-white">Partner Login</h2>
+                <p id="modal-desc" class="text-center text-white/60 text-sm mb-8">Access your mechanic dashboard</p>
+
+                <!-- LOGIN FORM -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Email or Mobile</label>
+                        <input type="text" id="loginContact" required placeholder="Enter Email or Mobile"
+                            class="glass-input w-full p-3 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Password</label>
+                        <input type="password" id="loginPass" required placeholder="Password"
+                            class="glass-input w-full p-3 rounded-lg">
+                    </div>
+                    <button
+                        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-lg transition shadow-lg shadow-amber-500/20">Login</button>
+                    <p class="text-center text-sm text-white/60">New here? <a onclick="switchMode('signup')"
+                            class="text-amber-400 hover:underline cursor-pointer font-bold">Create Account</a></p>
+                </form>
+
+                <!-- SIGNUP FORM -->
+                <form id="form-signup" onsubmit="handleSignupStep1(event)" class="space-y-4 hidden">
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Full
+                            Name</label><input type="text" id="regName" required
+                            class="glass-input w-full p-3 rounded-lg"></div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Email ID</label><input
+                            type="email" id="regEmail" required class="glass-input w-full p-3 rounded-lg"></div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Mobile
+                            Number</label><input type="tel" id="regContact" required
+                            class="glass-input w-full p-3 rounded-lg"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Password</label><input
+                            type="password" id="regPass" required class="glass-input w-full p-3 rounded-lg"></div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Confirm
+                            Password</label><input type="password" id="regConfirmPass" required
+                            class="glass-input w-full p-3 rounded-lg"></div>
+                    <button
+                        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-lg transition shadow-lg shadow-amber-500/20">Next:
+                        Create Profile</button>
+                    <p class="text-center text-sm text-white/60">Have an account? <a onclick="switchMode('login')"
+                            class="text-amber-400 hover:underline cursor-pointer font-bold">Login</a></p>
+                </form>
+            </div>
+
+            <!-- PROFILE SETUP (Step 2) - ALSO USED FOR ADDING NEW SHOPS -->
+            <div id="profile-creation-step" class="hidden">
+                <h2 class="text-3xl font-bold text-center mb-2 text-white" id="profile-setup-title">Create Shop Profile
+                </h2>
+                <p class="text-center text-white/60 text-sm mb-6">Tell us about your services</p>
+
+                <form id="form-profile-setup" onsubmit="handleProfileSetup(event)" class="space-y-4">
+                    <input type="hidden" id="setupUserId">
+                    <input type="hidden" id="setupLat">
+                    <input type="hidden" id="setupLng">
+
+                    <!-- ADDED: Button to Copy Old Location for New Branch -->
+                    <div id="copy-address-btn-container" class="hidden mb-4 text-center">
+                        <button type="button" onclick="copyMainAddress()"
+                            class="text-sm bg-white/10 hover:bg-white/20 text-amber-400 px-4 py-2 rounded-lg border border-amber-400/30 transition flex items-center justify-center w-full">
+                            <i class="fa-solid fa-copy mr-2"></i> Use Main Shop Address (Old Location)
+                        </button>
+                        <p class="text-[10px] text-gray-500 mt-1">Click to auto-fill address from your main profile</p>
+                    </div>
+
+                    <!-- LIVE LOCATION BUTTON -->
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-xs font-bold text-gray-400 uppercase">Shop Location</label>
+                        <button type="button" onclick="useCurrentLocationForSetup()"
+                            class="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded flex items-center gap-1">
+                            <i class="fa-solid fa-location-crosshairs"></i> Detect Location
+                        </button>
+                    </div>
+
+                    <!-- MAP FOR LOCATION PICKING -->
+                    <div
+                        class="w-full h-48 bg-gray-800 rounded-lg overflow-hidden relative border border-white/20 mb-4">
+                        <div id="setup-map" class="w-full h-full z-10"></div>
+                        <div
+                            class="absolute top-2 left-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded z-20 pointer-events-none">
+                            Click map to set location</div>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="flex justify-center mb-4 flex-col items-center">
+                        <label for="setupImage"
+                            class="w-24 h-24 rounded-full bg-white/10 border-2 border-dashed border-amber-500/50 flex items-center justify-center cursor-pointer hover:bg-white/20 transition group overflow-hidden relative">
+                            <img id="previewImage" class="w-full h-full object-cover hidden">
+                            <i id="uploadIcon"
+                                class="fa-solid fa-camera text-2xl text-white/50 group-hover:text-white absolute"></i>
+                        </label>
+                        <input type="file" id="setupImage" accept="image/*" class="hidden"
+                            onchange="handleImagePreview(this)">
+                        <span class="text-xs text-gray-400 mt-2">Upload Shop Image</span>
+                    </div>
+
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Shop
+                            Name</label><input type="text" id="setupShopName" required
+                            class="glass-input w-full p-3 rounded-lg"></div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label
+                                class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">State</label><input
+                                type="text" id="setupState" required class="glass-input w-full p-3 rounded-lg"></div>
+                        <div><label
+                                class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">District</label><input
+                                type="text" id="setupDistrict" required class="glass-input w-full p-3 rounded-lg"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">City</label><input
+                                type="text" id="setupCity" required class="glass-input w-full p-3 rounded-lg"></div>
+                        <div><label
+                                class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Pincode</label><input
+                                type="text" id="setupPincode" required class="glass-input w-full p-3 rounded-lg"
+                                placeholder="123456"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Experience
+                                (Yrs)</label><input type="number" id="setupExp" required
+                                class="glass-input w-full p-3 rounded-lg"></div>
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Working
+                                Days</label><input type="text" id="setupDays" required
+                                class="glass-input w-full p-3 rounded-lg" placeholder="e.g. Mon - Sat"></div>
+                    </div>
+
+                    <!-- Timing Section -->
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Shop Timing</label>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="text-[10px] text-gray-500 uppercase">Open</label>
+                            <input type="time" id="setupOpenTime" class="glass-input w-full p-2 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-500 uppercase">Close</label>
+                            <input type="time" id="setupCloseTime" class="glass-input w-full p-2 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-500 uppercase">Lunch</label>
+                            <input type="text" id="setupLunch" class="glass-input w-full p-2 rounded-lg text-sm"
+                                placeholder="1pm-2pm">
+                        </div>
+                    </div>
+
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Full
+                            Address</label><textarea id="setupAddress" rows="2" required
+                            class="glass-input w-full p-3 rounded-lg"></textarea></div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2 ml-1">Services
+                            Offered</label>
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <label
+                                class="flex items-center gap-2 bg-white/5 p-3 rounded-lg cursor-pointer hover:bg-white/10 border border-white/10"><input
+                                    type="checkbox" name="services" value="Bike"
+                                    class="w-4 h-4 text-amber-500 rounded focus:ring-0"><span class="text-sm">Two
+                                    Wheeler / Bike</span></label>
+                            <label
+                                class="flex items-center gap-2 bg-white/5 p-3 rounded-lg cursor-pointer hover:bg-white/10 border border-white/10"><input
+                                    type="checkbox" name="services" value="Car"
+                                    class="w-4 h-4 text-amber-500 rounded focus:ring-0"><span class="text-sm">Car / Four
+                                    Wheeler</span></label>
+                            <label
+                                class="flex items-center gap-2 bg-white/5 p-3 rounded-lg cursor-pointer hover:bg-white/10 border border-white/10"><input
+                                    type="checkbox" name="services" value="Towing"
+                                    class="w-4 h-4 text-amber-500 rounded focus:ring-0"><span class="text-sm">Towing
+                                    Service</span></label>
+                            <label
+                                class="flex items-center gap-2 bg-white/5 p-3 rounded-lg cursor-pointer hover:bg-white/10 border border-white/10"><input
+                                    type="checkbox" name="services" value="Wash"
+                                    class="w-4 h-4 text-amber-500 rounded focus:ring-0"><span class="text-sm">Car
+                                    Wash</span></label>
+                        </div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Other / Custom
+                            Services</label>
+                        <textarea id="setupServices" rows="2" placeholder="List other services..."
+                            class="glass-input w-full p-3 rounded-lg"></textarea>
+                    </div>
+
+                    <button
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition shadow-lg shadow-green-600/20 mt-2"
+                        id="submit-shop-btn">Submit for Approval</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= AUTH VIEW ================= -->
+    <div id="auth-view" class="glass-wrapper flex items-center justify-center min-h-screen">
+        <nav class="glass-nav px-6 py-4 flex justify-between items-center fixed top-0 w-full z-50">
+            <div class="flex items-center gap-2">
+                <div class="bg-amber-500 text-white p-2 rounded-lg shadow-lg shadow-amber-500/20"><i
+                        class="fa-solid fa-wrench"></i></div>
+                <h1 class="text-xl font-bold text-white tracking-wide">Mechanic<span class="text-amber-400">Pro</span>
+                </h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Premium Theme Toggle Pill -->
+                <div class="relative" title="Switch Theme">
+                    <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                        <div class="theme-toggle-stars">
+                            <span></span><span style="width:3px;height:3px"></span><span></span>
+                        </div>
+                        <div class="theme-toggle-sun">☀</div>
+                        <div class="theme-toggle-knob">
+                            <i class="fa-solid fa-moon theme-icon"></i>
+                        </div>
+                    </button>
+                </div>
+                <button onclick="openModal('login')"
+                    class="text-white hover:text-amber-300 font-medium transition text-sm">Login</button>
+                <button onclick="openModal('signup')"
+                    class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-full font-bold text-sm transition shadow-lg shadow-amber-500/30">Sign
+                    Up</button>
+                <div class="h-6 w-px bg-white/20 mx-2"></div>
+                <a href="index.html" class="text-sm text-gray-300 hover:text-white flex items-center gap-2"><i
+                        class="fa-solid fa-arrow-left"></i> Home</a>
+            </div>
+        </nav>
+
+        <main class="flex-grow flex items-center justify-center p-6 relative z-10 w-full">
+            <div class="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div>
+                        <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight drop-shadow-lg">
+                            Partner with <br><span class="text-amber-400">CarTrade</span>
+                        </h1>
+                        <p class="text-lg text-gray-200 mt-4 max-w-lg">
+                            The ultimate platform for modern mechanics. Manage repairs, track earnings, and get
+                            emergency SOS leads instantly.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="glass-card p-4 flex items-start gap-3 hover:bg-white/10 transition cursor-default">
+                            <div class="bg-red-500/20 p-2 rounded-full text-red-400"><i
+                                    class="fa-solid fa-tower-broadcast text-xl"></i></div>
+                            <div>
+                                <h3 class="font-bold text-white">SOS Alerts</h3>
+                                <p class="text-xs text-gray-300">Get nearby breakdown leads.</p>
+                            </div>
+                        </div>
+                        <div class="glass-card p-4 flex items-start gap-3 hover:bg-white/10 transition cursor-default">
+                            <div class="bg-green-500/20 p-2 rounded-full text-green-400"><i
+                                    class="fa-solid fa-chart-line text-xl"></i></div>
+                            <div>
+                                <h3 class="font-bold text-white">Grow Profit</h3>
+                                <p class="text-xs text-gray-300">Track daily revenue.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="openModal('signup')"
+                        class="bg-white text-gray-900 px-8 py-4 rounded-full font-bold text-lg shadow-xl hover:scale-105 transition transform flex items-center gap-2">
+                        Join Network Now <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+        <!-- Footer on Auth Page -->
+        <footer class="bg-[#0f172a] border-t border-white/5 py-12 px-6 w-full mt-auto relative z-10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-10">
+                <div class="text-center md:text-left md:w-1/3">
+                    <div class="flex items-center gap-2 mb-4 justify-center md:justify-start">
+                        <div class="bg-amber-500 text-white p-2 rounded-lg shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white">MechanicPro</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed">&copy; 2024 CarTrade Inc.<br>Connecting mechanics
+                        with drivers in need.</p>
+                </div>
+
+                <div class="flex flex-wrap justify-center md:justify-end gap-12 md:w-2/3">
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Company</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="about.html" class="hover:text-amber-400 transition font-medium">About Us</a>
+                            </li>
+                            <li><a href="support.html?role=mechanic"
+                                    class="hover:text-amber-400 transition font-medium">Support Center</a></li>
+                            <li><a href="privacy.html" class="hover:text-amber-400 transition font-medium">Privacy
+                                    Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Partner Portals</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="seller.html" class="hover:text-amber-400 transition">Seller Dashboard</a></li>
+                            <li><a href="mechanic.html"
+                                    class="hover:text-amber-400 transition font-bold text-amber-400">Mechanic
+                                    Dashboard</a></li>
+                            <li><a href="rental.html" class="hover:text-amber-400 transition">Rental Dashboard</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= DASHBOARD VIEW ================= -->
+    <div id="dashboard-view" class="min-h-screen flex flex-col hidden relative z-10">
+        <nav class="glass-nav px-6 py-4 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto w-full flex flex-col md:flex-row justify-between items-center gap-4 md:gap-0">
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <div class="bg-amber-500 text-gray-900 p-2 rounded-lg"><i class="fa-solid fa-wrench text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold leading-none text-white">Mechanic<span
+                                class="text-amber-500">Pro</span></h1>
+                        <span class="text-xs text-gray-400" id="current-shop-label">Shop Manager</span>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+                    <div
+                        class="flex gap-4 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 hide-scrollbar justify-center md:justify-end">
+                        <button onclick="switchDashTab('home')"
+                            class="dash-nav-btn active text-sm font-medium text-gray-300 hover:text-white transition pb-1 border-b-2 border-transparent"
+                            id="btn-home"><i class="fa-solid fa-table-columns mr-2"></i>Dashboard</button>
+                        <!-- New Features Added: Appointments -->
+                        <button onclick="switchDashTab('appointments')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1 border-b-2 border-transparent"
+                            id="btn-appointments"><i class="fa-solid fa-calendar-check mr-2"></i>Jobs</button>
+                        <button onclick="switchDashTab('profile')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1 border-b-2 border-transparent"
+                            id="btn-profile"><i class="fa-solid fa-user mr-2"></i>Profile</button>
+                        <button onclick="switchDashTab('reviews')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1 border-b-2 border-transparent"
+                            id="btn-reviews"><i class="fa-solid fa-star mr-2"></i>Reviews</button>
+                        <!-- NEW FEATURE: My Shops Tab -->
+                        <button onclick="switchDashTab('shops')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1 border-b-2 border-transparent"
+                            id="btn-shops"><i class="fa-solid fa-store mr-2"></i>My Shops</button>
+                        <!-- NEW FEATURE: Service Centers Tab -->
+                        <button onclick="switchDashTab('service_centers')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white transition pb-1 border-b-2 border-transparent"
+                            id="btn-service_centers"><i class="fa-solid fa-wrench mr-2"></i>Service Centers</button>
+                        <!-- Add Another Shop Button (Original) -->
+                        <button onclick="addNewShop()"
+                            class="dash-nav-btn text-sm font-medium text-amber-400 hover:text-amber-300 transition pb-1 border-b-2 border-transparent border-dashed border-amber-500/50"><i
+                                class="fa-solid fa-plus-circle mr-2"></i>Add Shop</button>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="flex items-center bg-green-900/40 border border-green-500/30 px-3 py-1 rounded-full backdrop-blur-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse mr-2 shadow-[0_0_10px_#22c55e]"
+                                id="status-indicator"></span>
+                            <span class="text-xs font-bold text-green-400 uppercase" id="status-text">Online</span>
+                        </div>
+                        <div class="relative" title="Switch Theme">
+                            <button onclick="toggleTheme()" class="theme-toggle-pill"
+                                aria-label="Toggle dark/light mode">
+                                <div class="theme-toggle-stars">
+                                    <span></span><span style="width:3px;height:3px"></span><span></span>
+                                </div>
+                                <div class="theme-toggle-sun">☀</div>
+                                <div class="theme-toggle-knob">
+                                    <i class="fa-solid fa-moon theme-icon"></i>
+                                </div>
+                            </button>
+                        </div>
+                        <button onclick="handleLogout()" class="text-sm hover:text-white text-gray-400"
+                            title="Logout"><i class="fa-solid fa-power-off text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto w-full p-6 flex-grow">
+            <!-- TAB: Service Centers (NEW) -->
+            <div id="tab-service_centers" class="dash-tab hidden fade-in">
+                <div class="flex flex-col gap-8">
+                    <!-- Service Centers Management Section -->
+                    <div>
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold text-white">Service Centers</h2>
+                                <p class="text-gray-400 text-sm">Manage your authorized service points for new vehicles.
+                                </p>
+                            </div>
+                            <button onclick="openAddServiceCenterModal()"
+                                class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Add Service Center
+                            </button>
+                        </div>
+
+                        <div id="service-centers-grid"
+                            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                            <!-- Service Centers Injected Here -->
+                            <div class="col-span-full text-center py-10 text-gray-500">Loading your service centers...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Service Appointments Section -->
+                    <div class="glass-card overflow-hidden">
+                        <div class="bg-white/5 px-6 py-4 border-b border-white/10 flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-white"><i
+                                    class="fa-solid fa-calendar-check mr-2 text-emerald-400"></i>Service Appointments
+                            </h3>
+                            <button onclick="openManualBookingModal()"
+                                class="text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded text-white transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Book Appointment
+                            </button>
+                        </div>
+                        <div class="p-6">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm text-gray-300">
+                                    <thead class="text-xs uppercase bg-white/5 text-gray-400">
+                                        <tr>
+                                            <th class="p-3">Client</th>
+                                            <th class="p-3">Vehicle</th>
+                                            <th class="p-3">Issue</th>
+                                            <th class="p-3">Date/Time</th>
+                                            <th class="p-3">Center</th>
+                                            <th class="p-3 text-right">Status</th>
+                                            <th class="p-3 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="service-appointments-list" class="divide-y divide-white/5">
+                                        <!-- Appointments injected here -->
+                                        <tr>
+                                            <td colspan="7" class="p-4 text-center text-gray-500">No active appointments
+                                                found.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 1: HOME (SOS & Stats) -->
+            <div id="tab-home" class="dash-tab grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- SOS RECEIVER -->
+                    <div class="glass-card p-6 border-l-4 border-amber-500 flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-amber-500/20 p-3 rounded-full text-amber-500 animate-pulse"><i
+                                    class="fa-solid fa-satellite-dish text-2xl"></i></div>
+                            <div>
+                                <h3 class="font-bold text-lg text-white">SOS Receiver</h3>
+                                <p class="text-xs text-gray-400">Scanning for emergency calls...</p>
+                            </div>
+                        </div>
+                        <div class="text-right"><span
+                                class="bg-green-500 text-black text-xs font-bold px-2 py-1 rounded">ACTIVE</span></div>
+                    </div>
+
+                    <!-- REVENUE CHART (Real Data with Chart.js) -->
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-white mb-4"><i
+                                class="fa-solid fa-chart-line mr-2 text-green-400"></i>Weekly Earnings</h3>
+                        <div class="h-64 w-full">
+                            <canvas id="earningsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div
+                        class="bg-gradient-to-br from-green-600/90 to-emerald-900/90 rounded-xl shadow-lg p-6 text-white relative overflow-hidden border border-white/10 backdrop-blur-md">
+                        <div class="relative z-10">
+                            <p class="text-green-100 text-sm font-medium mb-1">Total Earnings</p>
+                            <h2 class="text-4xl font-black mb-4" id="total-earnings">₹0</h2>
+                            <div class="flex gap-2">
+                                <div class="bg-black/20 px-3 py-1 rounded text-xs backdrop-blur-sm">Jobs: <span
+                                        id="jobs-done-count" class="font-bold">0</span></div>
+                                <div class="bg-black/20 px-3 py-1 rounded text-xs backdrop-blur-sm">Rating: <span
+                                        class="font-bold" id="dash-rating">4.8</span> ★</div>
+                            </div>
+                        </div>
+                        <i
+                            class="fa-solid fa-sack-dollar text-8xl absolute -right-4 -bottom-6 opacity-20 rotate-12"></i>
+                    </div>
+
+                    <!-- SHOP STATUS TOGGLE (Active only if approved) -->
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-white mb-4">Shop Status</h3>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm text-gray-300" id="shop-status-label">Accepting Online Orders</span>
+
+                            <!-- Custom Toggle Switch -->
+                            <label for="toggle" class="flex items-center cursor-pointer relative">
+                                <input type="checkbox" id="toggle" class="sr-only" onchange="toggleStatus(this)"
+                                    checked>
+                                <div
+                                    class="w-11 h-6 bg-gray-600 rounded-full border border-gray-500 toggle-bg transition-colors duration-200">
+                                </div>
+                                <div
+                                    class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-200">
+                                </div>
+                            </label>
+                        </div>
+                        <p class="text-xs text-gray-500" id="shop-status-msg">Turn this off if the shop is full or
+                            closed.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: APPOINTMENTS (New Feature) -->
+            <div id="tab-appointments" class="dash-tab hidden">
+                <div class="glass-card overflow-hidden">
+                    <div
+                        class="bg-white/5 px-6 py-4 border-b border-white/10 flex justify-between items-center backdrop-blur-sm">
+                        <h2 class="font-bold text-white"><i class="fa-solid fa-calendar-days mr-2 text-blue-400"></i>Job
+                            Schedule</h2>
+                        <div class="flex gap-2">
+                            <button onclick="fetchActiveJobs()"
+                                class="text-xs bg-white/10 px-3 py-1 rounded hover:bg-white/20"><i
+                                    class="fa-solid fa-rotate"></i> Refresh</button>
+                        </div>
+                    </div>
+
+                    <!-- PENDING BOOKINGS -->
+                    <div id="booking-requests-container" class="p-6 border-b border-white/10 bg-blue-900/10 hidden">
+                        <h3 class="text-sm font-bold text-blue-300 mb-4 uppercase tracking-wider">New Appointment
+                            Requests</h3>
+                        <div id="booking-list" class="space-y-4">
+                            <!-- Pending Bookings Injected Here -->
+                        </div>
+                    </div>
+
+                    <!-- ACTIVE JOBS -->
+                    <div class="p-6">
+                        <h3 class="text-sm font-bold text-gray-400 mb-4 uppercase tracking-wider">Active & SOS Jobs</h3>
+                        <div id="job-list" class="divide-y divide-white/10">
+                            <div class="p-8 text-center text-gray-500" id="no-jobs-msg"><i
+                                    class="fa-solid fa-mug-hot text-4xl mb-2 opacity-50"></i>
+                                <p>No active jobs. Waiting for customers...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOOKING HISTORY (FIXED) -->
+                    <div class="p-6 border-t border-white/10 bg-black/20">
+                        <h3 class="text-gray-400 text-sm font-bold uppercase tracking-wider mb-2">History</h3>
+                        <div class="bg-black/20 rounded-xl overflow-hidden">
+                            <table class="w-full text-left text-xs">
+                                <tbody id="history-list" class="divide-y divide-white/5 text-gray-400">
+                                    <tr>
+                                        <td class="p-4 text-center">No history yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PROFILE MANAGEMENT -->
+            <div id="tab-profile" class="dash-tab hidden">
+                <div class="max-w-4xl mx-auto glass-card overflow-hidden">
+                    <div class="bg-white/5 px-8 py-6 border-b border-white/10 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white"><i
+                                    class="fa-solid fa-id-card mr-3 text-amber-500"></i>Mechanic Profile</h2>
+                        </div>
+                        <div id="approvalStatus" class="hidden"></div>
+                    </div>
+                    <div class="p-8">
+                        <form id="profileForm" onsubmit="saveProfile(event)" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div><label class="block text-sm font-bold text-gray-300 mb-1">Mechanic
+                                        Name</label><input type="text" id="profName"
+                                        class="w-full glass-input rounded-lg px-4 py-2" disabled required></div>
+                                <div><label class="block text-sm font-bold text-gray-300 mb-1">Shop Name</label><input
+                                        type="text" id="profShop" class="w-full glass-input rounded-lg px-4 py-2"
+                                        disabled required></div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div><label class="block text-sm font-bold text-gray-300 mb-1">Mobile
+                                        Number</label><input type="text" id="profContact"
+                                        class="w-full glass-input rounded-lg px-4 py-2 opacity-50" readonly></div>
+                                <div><label class="block text-sm font-bold text-gray-300 mb-1">Email ID</label><input
+                                        type="email" id="profEmail" class="w-full glass-input rounded-lg px-4 py-2"
+                                        disabled></div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div><label
+                                        class="block text-sm font-bold text-gray-300 mb-1">Certification</label><input
+                                        type="text" id="profCert" class="w-full glass-input rounded-lg px-4 py-2"
+                                        disabled></div>
+                                <div><label class="block text-sm font-bold text-gray-300 mb-1">Experience</label><input
+                                        type="number" id="profExp" class="w-full glass-input rounded-lg px-4 py-2"
+                                        disabled></div>
+                            </div>
+                            <div class="flex justify-end pt-6 gap-4">
+                                <button type="button" id="btnEdit" onclick="enableEdit()"
+                                    class="bg-white/10 hover:bg-white/20 text-white font-bold py-3 px-6 rounded-lg shadow transition border border-white/10"><i
+                                        class="fa-solid fa-pen-to-square mr-2"></i>Edit Profile</button>
+                                <button type="submit" id="btnSave"
+                                    class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hidden"><i
+                                        class="fa-solid fa-save mr-2"></i> Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: REVIEWS -->
+            <div id="tab-reviews" class="dash-tab hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="glass-card p-6 mb-6 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">User Reviews</h2>
+                            <p class="text-gray-400 text-sm">Feedback from your customers</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-bold text-amber-500" id="review-avg">0.0</div>
+                            <div class="text-xs text-gray-400">Average Rating</div>
+                        </div>
+                    </div>
+                    <div id="reviews-container" class="space-y-4">
+                        <div class="text-center py-10 text-gray-500 glass-card"><i
+                                class="fa-solid fa-comments text-4xl mb-2 opacity-50"></i>
+                            <p>Loading reviews...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW TAB 5: MY SHOPS (Requested Feature) -->
+            <div id="tab-shops" class="dash-tab hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">My Workshops</h2>
+                        <p class="text-gray-400 text-sm">Manage your service centers</p>
+                    </div>
+                    <button onclick="addNewShop()"
+                        class="bg-amber-500 hover:bg-amber-600 text-black px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-amber-500/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add New Branch
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="shops-container">
+                    <!-- Current Shop Card (Dynamic) -->
+                    <div class="glass-card group hover:bg-white/10 transition duration-300 relative overflow-hidden">
+                        <div
+                            class="absolute top-0 right-0 bg-green-500 text-black text-xs font-bold px-3 py-1 rounded-bl-lg z-10">
+                            Active</div>
+                        <div class="h-44 bg-gray-800 relative">
+                            <img id="shop-card-img" src=""
+                                class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                            <div class="absolute bottom-4 left-4">
+                                <h3 class="font-bold text-xl text-white" id="shop-card-name">Loading...</h3>
+                                <p class="text-xs text-amber-400"><i class="fa-solid fa-location-dot mr-1"></i> <span
+                                        id="shop-card-loc">...</span></p>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between text-sm text-gray-300 mb-4">
+                                <span><i class="fa-solid fa-clock mr-1"></i> <span id="shop-card-time">...</span></span>
+                                <span><i class="fa-solid fa-star text-yellow-500 mr-1"></i> 4.8</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="switchDashTab('profile')"
+                                    class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2 rounded-lg text-sm font-medium transition border border-white/10">Manage</button>
+                                <button
+                                    class="flex-1 bg-white/10 hover:bg-red-500/20 text-white hover:text-red-300 py-2 rounded-lg text-sm font-medium transition border border-white/10"><i
+                                        class="fa-solid fa-power-off"></i> Close</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add New Placeholder -->
+                    <div onclick="addNewShop()"
+                        class="glass-card border-dashed border-2 border-white/20 flex flex-col items-center justify-center p-8 hover:bg-white/5 transition cursor-pointer text-gray-400 hover:text-white hover:border-amber-400 group min-h-[300px]">
+                        <div
+                            class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition border border-white/10">
+                            <i class="fa-solid fa-plus text-2xl text-amber-500"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Register New Branch</h3>
+                        <p class="text-sm text-center mt-2 opacity-60">Expand your business to new locations</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+        <!-- Footer on Dashboard Page -->
+        <footer class="bg-[#0f172a] border-t border-white/5 py-12 px-6 w-full mt-auto relative z-10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-10">
+                <div class="text-center md:text-left md:w-1/3">
+                    <div class="flex items-center gap-2 mb-4 justify-center md:justify-start">
+                        <div class="bg-amber-500 text-white p-2 rounded-lg shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white">MechanicPro</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed">&copy; 2024 CarTrade Inc.<br>Connecting mechanics
+                        with drivers in need.</p>
+                </div>
+
+                <div class="flex flex-wrap justify-center md:justify-end gap-12 md:w-2/3">
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Company</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="about.html" class="hover:text-amber-400 transition font-medium">About Us</a>
+                            </li>
+                            <li><a href="support.html?role=mechanic"
+                                    class="hover:text-amber-400 transition font-medium">Support Center</a></li>
+                            <li><a href="privacy.html" class="hover:text-amber-400 transition font-medium">Privacy
+                                    Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Partner Portals</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="seller.html" class="hover:text-amber-400 transition">Seller Dashboard</a></li>
+                            <li><a href="mechanic.html"
+                                    class="hover:text-amber-400 transition font-bold text-amber-400">Mechanic
+                                    Dashboard</a></li>
+                            <li><a href="rental.html" class="hover:text-amber-400 transition">Rental Dashboard</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- NEW: ADD/EDIT SERVICE CENTER MODAL -->
+    <div id="add-service-modal"
+        class="fixed inset-0 z-[160] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-lg p-8 relative overflow-y-auto max-h-[90vh]">
+            <button onclick="document.getElementById('add-service-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-bold text-white mb-6" id="svc-modal-title">Add Service Center</h2>
+            <form onsubmit="handleServiceCenterSubmit(event)" class="space-y-4">
+                <input type="hidden" id="svcId">
+                <input type="hidden" id="svcLat">
+                <input type="hidden" id="svcLng">
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Center Name</label><input type="text"
+                        id="svcName" class="glass-input w-full p-3 rounded-lg" required
+                        placeholder="e.g. Rapid Service Point"></div>
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 mb-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-emerald-300">Location</label>
+                        <button type="button" onclick="detectSvcLocation()"
+                            class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded flex items-center gap-1 transition"><i
+                                class="fa-solid fa-location-crosshairs"></i> Detect Me</button>
+                    </div>
+                    <div id="svc-map" class="h-48 rounded-lg mb-3"></div>
+                    <p class="text-[10px] text-gray-400 text-center mb-2">Click on map or use "Detect Me" to auto-fill
+                        location.</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div><label class="text-xs font-bold text-gray-400 uppercase">State</label><input type="text"
+                                id="svcState" class="glass-input w-full p-2 rounded-lg text-sm" required
+                                onblur="updateSvcMapFromInputs()"></div>
+                        <div><label class="text-xs font-bold text-gray-400 uppercase">District</label><input type="text"
+                                id="svcDistrict" class="glass-input w-full p-2 rounded-lg text-sm" required
+                                onblur="updateSvcMapFromInputs()"></div>
+                        <div><label class="text-xs font-bold text-gray-400 uppercase">City</label><input type="text"
+                                id="svcCity" class="glass-input w-full p-2 rounded-lg text-sm" required
+                                onblur="updateSvcMapFromInputs()"></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Contact</label><input type="text"
+                            id="svcContact" class="glass-input w-full p-3 rounded-lg"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')" required></div>
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Working Days</label><input type="text"
+                            id="svcDays" class="glass-input w-full p-3 rounded-lg" placeholder="e.g. Mon - Sat"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Open Time</label><input type="time"
+                            id="svcOpen" class="glass-input w-full p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Close Time</label><input type="time"
+                            id="svcClose" class="glass-input w-full p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Lunch Break</label><input type="text"
+                            id="svcLunch" class="glass-input w-full p-2 rounded-lg text-sm" placeholder="1-2 PM"></div>
+                </div>
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Address</label><textarea id="svcAddress"
+                        class="glass-input w-full p-3 rounded-lg" rows="2" required></textarea></div>
+                <div class="space-y-2">
+                    <label class="block text-xs text-gray-400 font-bold uppercase">Center Image</label>
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-16 h-16 bg-white/5 rounded-lg border border-white/10 flex items-center justify-center overflow-hidden">
+                            <img id="svc-img-preview" src="" class="w-full h-full object-cover hidden">
+                            <i id="svc-img-icon" class="fa-solid fa-image text-gray-500"></i>
+                        </div>
+                        <label
+                            class="cursor-pointer bg-white/10 hover:bg-white/20 text-xs px-3 py-2 rounded text-white transition">
+                            Upload Photo <input type="file" class="hidden" accept="image/*"
+                                onchange="handleSvcImage(this)">
+                        </label>
+                    </div>
+                </div>
+                <button id="btn-save-svc"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition shadow-lg mt-4">Save
+                    Service Center</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW: VIEW SERVICE CENTER MODAL -->
+    <div id="view-service-modal"
+        class="fixed inset-0 z-[170] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="h-40 bg-gray-800 relative flex-shrink-0">
+                <img id="view-svc-img" src="https://via.placeholder.com/600"
+                    class="w-full h-full object-cover opacity-80">
+                <button onclick="document.getElementById('view-service-modal').classList.add('hidden')"
+                    class="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition"><i
+                        class="fa-solid fa-xmark text-lg"></i></button>
+                <div class="absolute bottom-4 left-6">
+                    <h2 class="text-2xl font-bold text-white" id="view-svc-name">Service Center Name</h2>
+                    <p class="text-sm text-emerald-400 font-medium flex items-center gap-2"><i
+                            class="fa-solid fa-location-dot"></i> <span id="view-svc-loc">City, State</span></p>
+                </div>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/5 p-3 rounded-lg">
+                        <p class="text-[10px] text-gray-400 uppercase font-bold">Contact</p>
+                        <p class="text-sm text-white font-medium" id="view-svc-contact">+91 0000000000</p>
+                    </div>
+                    <div class="bg-white/5 p-3 rounded-lg">
+                        <p class="text-[10px] text-gray-400 uppercase font-bold">Working Days</p>
+                        <p class="text-sm text-white font-medium" id="view-svc-days">Mon - Sat</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/5 p-3 rounded-lg">
+                        <p class="text-[10px] text-gray-400 uppercase font-bold">Timings</p>
+                        <p class="text-sm text-white font-medium"><span id="view-svc-open">09:00</span> - <span
+                                id="view-svc-close">18:00</span></p>
+                    </div>
+                    <div class="bg-white/5 p-3 rounded-lg">
+                        <p class="text-[10px] text-gray-400 uppercase font-bold">Lunch Break</p>
+                        <p class="text-sm text-white font-medium" id="view-svc-lunch">1:00 PM</p>
+                    </div>
+                </div>
+                <div class="bg-white/5 p-4 rounded-xl border-l-4 border-emerald-500">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold mb-1">Full Address</p>
+                    <p class="text-sm text-gray-300 leading-relaxed" id="view-svc-address">Full address goes here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW: MANUAL BOOKING MODAL -->
+    <div id="manual-booking-modal"
+        class="fixed inset-0 z-[170] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-md p-8 relative">
+            <button onclick="document.getElementById('manual-booking-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-xl font-bold text-white mb-6">Book Service Appointment</h2>
+            <form onsubmit="handleManualBooking(event)" class="space-y-4">
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Select Service Center</label><select
+                        id="bkCenterSelect" class="glass-input w-full p-3 rounded-lg text-sm" required></select></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Customer Name</label><input
+                            type="text" id="bkCustName" class="glass-input w-full p-3 rounded-lg" required></div>
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Phone</label><input type="text"
+                            id="bkCustPhone" class="glass-input w-full p-3 rounded-lg"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')" required></div>
+                </div>
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Vehicle Model</label><input type="text"
+                        id="bkVehicle" class="glass-input w-full p-3 rounded-lg" required></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Date</label><input type="date"
+                            id="bkDate" class="glass-input w-full p-3 rounded-lg" required></div>
+                    <div><label class="text-xs font-bold text-gray-400 uppercase">Time</label><input type="time"
+                            id="bkTime" class="glass-input w-full p-3 rounded-lg" required></div>
+                </div>
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Issue Description</label><textarea
+                        id="bkIssue" class="glass-input w-full p-3 rounded-lg" rows="2"
+                        placeholder="e.g. First Service, Oil Change"></textarea></div>
+                <button
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg transition shadow-lg mt-2">Create
+                    Appointment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Service Center JS Logic -->
+    <script>
+        let svcImageBase64 = null;
+        let svcMap = null;
+        let svcMarker = null;
+        window.allServiceCenters = [];
+
+        function openAddServiceCenterModal() {
+            document.getElementById('add-service-modal').classList.remove('hidden');
+            document.getElementById('svc-modal-title').innerText = "Add Service Center";
+            document.getElementById('btn-save-svc').innerText = "Save Service Center";
+            document.getElementById('svcId').value = '';
+            document.getElementById('svcName').value = '';
+            document.getElementById('svcState').value = '';
+            document.getElementById('svcDistrict').value = '';
+            document.getElementById('svcCity').value = '';
+            document.getElementById('svcContact').value = '';
+            document.getElementById('svcDays').value = '';
+            document.getElementById('svcOpen').value = '';
+            document.getElementById('svcClose').value = '';
+            document.getElementById('svcLunch').value = '';
+            document.getElementById('svcAddress').value = '';
+            document.getElementById('svcLat').value = '';
+            document.getElementById('svcLng').value = '';
+            document.getElementById('svc-img-preview').src = '';
+            document.getElementById('svc-img-preview').classList.add('hidden');
+            document.getElementById('svc-img-icon').classList.remove('hidden');
+            svcImageBase64 = null;
+            setTimeout(() => initSvcMap(), 300);
+        }
+
+        function openEditServiceCenterModal(id) {
+            const svc = window.allServiceCenters.find(s => s.id === id);
+            if (!svc) return;
+            document.getElementById('add-service-modal').classList.remove('hidden');
+            document.getElementById('svc-modal-title').innerText = "Edit Service Center";
+            document.getElementById('btn-save-svc').innerText = "Update Service Center";
+            document.getElementById('svcId').value = svc.id;
+            document.getElementById('svcName').value = svc.name;
+            document.getElementById('svcState').value = svc.state || '';
+            document.getElementById('svcDistrict').value = svc.district || '';
+            document.getElementById('svcCity').value = svc.city;
+            document.getElementById('svcContact').value = svc.contact;
+            document.getElementById('svcDays').value = svc.working_days || '';
+            document.getElementById('svcOpen').value = svc.opening_time || '';
+            document.getElementById('svcClose').value = svc.closing_time || '';
+            document.getElementById('svcLunch').value = svc.lunch_break || '';
+            document.getElementById('svcAddress').value = svc.address || '';
+            document.getElementById('svcLat').value = svc.latitude || '';
+            document.getElementById('svcLng').value = svc.longitude || '';
+            if (svc.image) {
+                document.getElementById('svc-img-preview').src = svc.image;
+                document.getElementById('svc-img-preview').classList.remove('hidden');
+                document.getElementById('svc-img-icon').classList.add('hidden');
+                svcImageBase64 = svc.image;
+            } else {
+                document.getElementById('svc-img-preview').classList.add('hidden');
+                document.getElementById('svc-img-icon').classList.remove('hidden');
+                svcImageBase64 = null;
+            }
+            setTimeout(() => {
+                initSvcMap();
+                if (svc.latitude && svc.longitude) {
+                    updateSvcMarker(parseFloat(svc.latitude), parseFloat(svc.longitude));
+                }
+            }, 300);
+        }
+
+        function viewServiceCenter(id) {
+            const svc = window.allServiceCenters.find(s => s.id === id);
+            if (!svc) return;
+            document.getElementById('view-service-modal').classList.remove('hidden');
+            document.getElementById('view-svc-name').innerText = svc.name;
+            document.getElementById('view-svc-loc').innerText = `${svc.city}, ${svc.state || ''}`;
+            document.getElementById('view-svc-contact').innerText = svc.contact;
+            document.getElementById('view-svc-days').innerText = svc.working_days || 'Not specified';
+            document.getElementById('view-svc-open').innerText = svc.opening_time || 'N/A';
+            document.getElementById('view-svc-close').innerText = svc.closing_time || 'N/A';
+            document.getElementById('view-svc-lunch').innerText = svc.lunch_break || 'N/A';
+            document.getElementById('view-svc-address').innerText = svc.address;
+            const img = document.getElementById('view-svc-img');
+            img.src = svc.image || 'https://via.placeholder.com/600?text=No+Image';
+        }
+
+        function initSvcMap() {
+            if (svcMap) return;
+            svcMap = L.map('svc-map').setView([20.5937, 78.9629], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(svcMap);
+            svcMap.on('click', async function (e) {
+                const { lat, lng } = e.latlng;
+                updateSvcMarker(lat, lng);
+                await reverseGeocodeSvc(lat, lng);
+            });
+        }
+
+        function updateSvcMarker(lat, lng) {
+            document.getElementById('svcLat').value = lat;
+            document.getElementById('svcLng').value = lng;
+            if (svcMarker) svcMarker.setLatLng([lat, lng]);
+            else svcMarker = L.marker([lat, lng]).addTo(svcMap);
+            svcMap.setView([lat, lng], 13);
+        }
+
+        async function detectSvcLocation() {
+            if (!navigator.geolocation) { alert("Geolocation not supported"); return; }
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const { latitude, longitude } = pos.coords;
+                updateSvcMarker(latitude, longitude);
+                await reverseGeocodeSvc(latitude, longitude);
+            }, () => alert("Location access denied."));
+        }
+
+        async function reverseGeocodeSvc(lat, lng) {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                const data = await res.json();
+                if (data.address) {
+                    const addr = data.address;
+                    document.getElementById('svcState').value = addr.state || '';
+                    document.getElementById('svcDistrict').value = addr.state_district || addr.district || '';
+                    document.getElementById('svcCity').value = addr.city || addr.town || addr.village || '';
+                    document.getElementById('svcAddress').value = data.display_name;
+                }
+            } catch (e) { }
+        }
+
+        async function updateSvcMapFromInputs() {
+            const state = document.getElementById('svcState').value;
+            const district = document.getElementById('svcDistrict').value;
+            const city = document.getElementById('svcCity').value;
+            if (state && (district || city)) {
+                const query = `${city}, ${district}, ${state}`;
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
+                    const data = await res.json();
+                    if (data.length > 0) {
+                        const { lat, lon } = data[0];
+                        updateSvcMarker(lat, lon);
+                    }
+                } catch (e) { }
+            }
+        }
+
+        function handleSvcImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image(); img.src = e.target.result;
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                        canvas.width = 400; canvas.height = 300;
+                        ctx.drawImage(img, 0, 0, 400, 300);
+                        svcImageBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                        document.getElementById('svc-img-preview').src = svcImageBase64;
+                        document.getElementById('svc-img-preview').classList.remove('hidden');
+                        document.getElementById('svc-img-icon').classList.add('hidden');
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function handleServiceCenterSubmit(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('mechanic_user_id');
+            const svcId = document.getElementById('svcId').value;
+            const isUpdate = !!svcId;
+            const data = {
+                mechanic_id: uid,
+                name: document.getElementById('svcName').value,
+                city: document.getElementById('svcCity').value,
+                state: document.getElementById('svcState').value,
+                district: document.getElementById('svcDistrict').value,
+                contact: document.getElementById('svcContact').value,
+                working_days: document.getElementById('svcDays').value,
+                opening_time: document.getElementById('svcOpen').value,
+                closing_time: document.getElementById('svcClose').value,
+                lunch_break: document.getElementById('svcLunch').value,
+                address: document.getElementById('svcAddress').value,
+                latitude: document.getElementById('svcLat').value,
+                longitude: document.getElementById('svcLng').value,
+                image: svcImageBase64
+            };
+            if (isUpdate) data.id = svcId;
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/service_centers`, {
+                    method: isUpdate ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert(isUpdate ? "Service Center Updated!" : "Service Center Added!");
+                    document.getElementById('add-service-modal').classList.add('hidden');
+                    fetchServiceCenters();
+                } else { alert("Failed to save center"); }
+            } catch { alert("Server Error"); }
+        }
+
+        async function fetchServiceCenters() {
+            const uid = localStorage.getItem('mechanic_user_id');
+            const grid = document.getElementById('service-centers-grid');
+            if (!grid) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/service_centers?mechanic_id=${uid}`);
+                const data = await res.json();
+                window.allServiceCenters = data;
+                const select = document.getElementById('bkCenterSelect');
+                if (select) {
+                    select.innerHTML = '<option value="">-- Choose Center --</option>' +
+                        data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                }
+                if (data.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center text-gray-500 py-10">No service centers added yet.</div>';
+                } else {
+                    grid.innerHTML = data.map(svc => `
+                        <div class="glass-card overflow-hidden group relative">
+                            <div class="absolute top-2 right-2 z-10 flex gap-2">
+                                <button onclick="viewServiceCenter(${svc.id})" class="bg-black/50 hover:bg-emerald-600 text-white p-2 rounded-full transition" title="View"><i class="fa-solid fa-eye"></i></button>
+                                <button onclick="openEditServiceCenterModal(${svc.id})" class="bg-black/50 hover:bg-blue-600 text-white p-2 rounded-full transition" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteServiceCenter(${svc.id})" class="bg-black/50 hover:bg-red-600 text-white p-2 rounded-full transition" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <div class="h-40 bg-gray-800 relative">
+                                <img src="${svc.image || 'https://via.placeholder.com/400?text=Service'}" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                                <div class="absolute bottom-3 left-4 pointer-events-none">
+                                    <h3 class="font-bold text-lg text-white">${svc.name}</h3>
+                                    <p class="text-xs text-gray-400"><i class="fa-solid fa-location-dot"></i> ${svc.city}, ${svc.state || ''}</p>
+                                </div>
+                            </div>
+                            <div class="p-4 text-sm text-gray-300">
+                                <p class="mb-1"><i class="fa-solid fa-phone mr-2 text-emerald-400"></i> ${svc.contact}</p>
+                                <div class="grid grid-cols-2 gap-2 text-xs text-gray-400 mb-2">
+                                     <span><i class="fa-regular fa-clock text-emerald-400"></i> ${svc.opening_time || 'N/A'} - ${svc.closing_time || 'N/A'}</span>
+                                     <span><i class="fa-solid fa-utensils text-emerald-400"></i> ${svc.lunch_break || 'N/A'}</span>
+                                </div>
+                                <p class="text-xs text-emerald-300 mb-2"><i class="fa-solid fa-calendar-days"></i> ${svc.working_days || 'All Days'}</p>
+                                <p class="text-xs leading-relaxed opacity-70">${svc.address}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                fetchServiceAppointments();
+            } catch (e) { console.error("Error fetching service centers", e); }
+        }
+
+        async function deleteServiceCenter(id) {
+            if (!confirm("Delete this service center? All appointments linked will remain.")) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/service_centers?id=${id}`, { method: 'DELETE' });
+                if (res.ok) fetchServiceCenters();
+            } catch { alert("Error deleting"); }
+        }
+
+        function openManualBookingModal() {
+            document.getElementById('manual-booking-modal').classList.remove('hidden');
+            document.getElementById('bkCustName').value = '';
+            document.getElementById('bkCustPhone').value = '';
+            document.getElementById('bkVehicle').value = '';
+            document.getElementById('bkDate').value = '';
+            document.getElementById('bkTime').value = '';
+            document.getElementById('bkIssue').value = '';
+        }
+
+        async function handleManualBooking(e) {
+            e.preventDefault();
+            const data = {
+                action: 'create',
+                center_id: document.getElementById('bkCenterSelect').value,
+                customer_name: document.getElementById('bkCustName').value,
+                customer_phone: document.getElementById('bkCustPhone').value,
+                vehicle_model: document.getElementById('bkVehicle').value,
+                service_date: document.getElementById('bkDate').value,
+                service_time: document.getElementById('bkTime').value,
+                issue: document.getElementById('bkIssue').value,
+                user_id: localStorage.getItem('mechanic_user_id')
+            };
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/service_appointments`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert("Appointment Created Successfully!");
+                    document.getElementById('manual-booking-modal').classList.add('hidden');
+                    fetchServiceAppointments();
+                } else { alert("Failed to book"); }
+            } catch { alert("Server Error"); }
+        }
+
+        async function fetchServiceAppointments() {
+            const uid = localStorage.getItem('mechanic_user_id');
+            const tbody = document.getElementById('service-appointments-list');
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/service_appointments?mechanic_id=${uid}`);
+                const data = await res.json();
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-gray-500">No active appointments found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map(app => `
+                    <tr class="hover:bg-white/5 border-b border-white/5">
+                        <td class="p-3">
+                            <div class="font-bold text-white">${app.customer_name}</div>
+                            <div class="text-[10px] text-gray-400">${app.customer_phone}</div>
+                        </td>
+                        <td class="p-3 text-white">${app.vehicle_model}</td>
+                        <td class="p-3 text-gray-300 text-xs">${app.issue}</td>
+                        <td class="p-3 text-gray-300 text-xs">
+                            <div>${new Date(app.service_date).toLocaleDateString()}</div>
+                            <div>${app.service_time}</div>
+                        </td>
+                        <td class="p-3 text-emerald-400 text-xs">${app.center_name}</td>
+                        <td class="p-3 text-right">
+                            <span class="text-xs font-bold px-2 py-1 rounded ${app.status === 'Completed' ? 'bg-green-500/20 text-green-400' : (app.status === 'Confirmed' ? 'bg-blue-500/20 text-blue-400' : 'bg-yellow-500/20 text-yellow-400')}">${app.status}</span>
+                        </td>
+                        <td class="p-3 text-right">
+                             ${app.status === 'Pending' ? `
+                                <button onclick="updateAppointmentStatus(${app.id}, 'Confirmed')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded mr-2 transition">Approve</button>
+                            ` : ''}
+                            ${app.status !== 'Completed' && app.status !== 'Rejected' ? `
+                                <button onclick="updateAppointmentStatus(${app.id}, 'Completed')" class="bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-1.5 rounded transition">Complete</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function updateAppointmentStatus(id, status) {
+            if (!confirm(`Update status to ${status}?`)) return;
+            try {
+                await fetch(`${API_BASE_URL}/seller/service_appointments`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'update_status', appointment_id: id, status: status })
+                });
+                fetchServiceAppointments();
+            } catch { alert("Error updating"); }
+        }
+    </script>
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:5500/api";
+        // --- GLOBAL FLAG for adding new branch ---
+        window.isAddingShop = false;
+        window.isEditingShop = false;
+        window.editingShopId = null;
+        window.editingShopType = null;
+        window.allShops = { main: null, branches: [] };
+
+        // --- SOS ALERT SYSTEM ---
+        let currentSOSId = null;
+        let currentSOSData = null;
+        let sosMap = null;
+        let setupMap = null;
+        let setupMarker = null;
+
+        // Polling function to check for SOS every 5 seconds
+        setInterval(checkForSOS, 5000);
+
+        async function checkForSOS() {
+            // Only check if user is logged in
+            if (!localStorage.getItem('mechanic_user_id')) return;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/sos`);
+                const requests = await res.json();
+
+                if (requests && requests.length > 0) {
+                    const latest = requests[0]; // Get the newest pending request
+
+                    // Prevent duplicate alerts for the same ID
+                    if (currentSOSId !== latest.id) {
+                        currentSOSId = latest.id;
+                        currentSOSData = latest;
+                        showSOSAlert(latest);
+                    }
+                }
+            } catch (e) {
+                console.error("SOS Check Failed:", e);
+            }
+        }
+
+        // Updated Function to populate jobs and history correctly
+        async function fetchActiveJobs() {
+            try {
+                const mechId = localStorage.getItem('mechanic_user_id');
+
+                // 1. Fetch Data
+                const [resSOS, resResolvedSOS, resBookings] = await Promise.all([
+                    fetch(`${API_BASE_URL}/mechanic/sos?status=Accepted`),
+                    fetch(`${API_BASE_URL}/mechanic/sos?status=Resolved`),
+                    fetch(`${API_BASE_URL}/mechanic/bookings?mechanic_id=${mechId}&_t=${Date.now()}`)
+                ]);
+
+                const activeSOS = await resSOS.json();
+                const resolvedSOS = await resResolvedSOS.json();
+                const bookings = await resBookings.json();
+
+                // 2. Clear Lists
+                const jobList = document.getElementById('job-list');
+                const bookingList = document.getElementById('booking-list');
+                const bookingContainer = document.getElementById('booking-requests-container');
+                const historyList = document.getElementById('history-list');
+
+                jobList.innerHTML = `<div class="p-8 text-center text-gray-500 hidden" id="no-jobs-msg"><i class="fa-solid fa-mug-hot text-4xl mb-2 opacity-50"></i><p>No active jobs. Waiting for customers...</p></div>`;
+                bookingList.innerHTML = '';
+                bookingContainer.classList.add('hidden');
+                historyList.innerHTML = '';
+
+                let totalActive = 0;
+                let hasHistory = false;
+
+                // 3. Process Active SOS
+                if (Array.isArray(activeSOS) && activeSOS.length > 0) {
+                    activeSOS.forEach(job => addJobToDashboard(job));
+                    totalActive += activeSOS.length;
+                }
+
+                // 4. Process Bookings
+                if (Array.isArray(bookings) && bookings.length > 0) {
+                    bookings.forEach(b => {
+                        if (b.status === 'Pending') {
+                            bookingContainer.classList.remove('hidden');
+                            addBookingRequestCard(b);
+                        } else if (b.status === 'Approved' || b.status === 'Paid') {
+                            addActiveAppointmentCard(b);
+                            totalActive++;
+                        } else {
+                            // History (Rejected, Completed, etc.)
+                            addHistoryRow(b, false); // false = isBooking
+                            hasHistory = true;
+                        }
+                    });
+                }
+
+                // 5. Process Resolved SOS (History)
+                if (Array.isArray(resolvedSOS) && resolvedSOS.length > 0) {
+                    resolvedSOS.forEach(sos => {
+                        addHistoryRow(sos, true); // true = isSOS
+                        hasHistory = true;
+                    });
+                }
+
+                // 6. UI Updates
+                const noMsg = document.getElementById('no-jobs-msg');
+                if (totalActive === 0) noMsg.classList.remove('hidden');
+                else noMsg.classList.add('hidden');
+
+                if (!hasHistory) historyList.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-xs text-gray-500">No history found.</td></tr>';
+
+            } catch (e) {
+                console.error("Error fetching active jobs:", e);
+            }
+        }
+
+        function addBookingRequestCard(b) {
+            const list = document.getElementById('booking-list');
+            const html = `
+                <div class="bg-white/5 p-4 rounded-lg flex flex-col md:flex-row justify-between gap-4 border-l-4 border-yellow-500 booking-card">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <i class="fa-solid fa-user text-gray-400"></i> <span class="font-bold text-white">${b.user_name}</span>
+                            <span class="text-xs text-gray-500">| ${b.user_phone}</span>
+                        </div>
+                        <div class="text-sm text-gray-300">
+                            <i class="fa-regular fa-calendar text-blue-400"></i> ${new Date(b.booking_date).toLocaleDateString()}
+                            <i class="fa-regular fa-clock text-blue-400 ml-2"></i> ${b.booking_time}
+                        </div>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <button onclick="updateBookingStatus(${b.id}, 'Approved', this)" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded text-sm font-bold shadow-lg">Approve</button>
+                        <button onclick="updateBookingStatus(${b.id}, 'Rejected', this)" class="bg-red-600/20 hover:bg-red-600 hover:text-white text-red-400 px-4 py-2 rounded text-sm border border-red-500/30">Reject</button>
+                    </div>
+                </div>
+            `;
+            list.insertAdjacentHTML('beforeend', html);
+        }
+
+        function addActiveAppointmentCard(b) {
+            const list = document.getElementById('job-list');
+            let statusBadge = b.status === 'Paid'
+                ? `<span class="bg-green-500 text-black text-xs font-bold px-2 py-0.5 rounded">PAID ₹100</span>`
+                : `<span class="bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded">APPROVED</span>`;
+
+            // NEW: Added "Mark Complete" button
+            const html = `
+                <div class="p-6 hover:bg-white/5 transition flex items-start justify-between gap-4 border-b border-white/5">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            ${statusBadge}
+                            <span class="text-gray-400 text-xs">Appointment</span>
+                        </div>
+                        <h3 class="font-bold text-white text-lg">${b.user_name}</h3>
+                        <p class="text-sm text-gray-400 mt-1">
+                            <i class="fa-solid fa-phone text-xs"></i> ${b.user_phone} <br>
+                            <i class="fa-regular fa-calendar"></i> ${new Date(b.booking_date).toLocaleDateString()} @ ${b.booking_time}
+                        </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <a href="tel:${b.user_phone}" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 justify-center">
+                            <i class="fa-solid fa-phone"></i> Call
+                        </a>
+                        <button onclick="updateBookingStatus(${b.id}, 'Completed', null)" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg">
+                            <i class="fa-solid fa-check"></i> Complete
+                        </button>
+                        <button onclick="updateBookingStatus(${b.id}, 'Rejected', null)" class="text-xs text-red-400 hover:text-red-300 mt-1">Cancel</button>
+                    </div>
+                </div>
+            `;
+            list.insertAdjacentHTML('prepend', html);
+        }
+
+        function addHistoryRow(item, isSOS) {
+            const list = document.getElementById('history-list');
+            let statusColor = 'text-gray-400';
+            let dateStr = '';
+            let name = '';
+            let info = '';
+            let status = '';
+
+            if (isSOS) {
+                // SOS Data Structure
+                dateStr = new Date(item.created_at).toLocaleDateString();
+                name = "Emergency Job";
+                info = item.issue || "Breakdown";
+                status = item.status; // 'Resolved'
+                if (status === 'Resolved') statusColor = 'text-green-400';
+            } else {
+                // Booking Data Structure
+                dateStr = new Date(item.booking_date).toLocaleDateString();
+                name = item.user_name || "Unknown";
+                info = item.user_phone || "N/A";
+                status = item.status;
+                if (status === 'Rejected') statusColor = 'text-red-400';
+                if (status === 'Completed') statusColor = 'text-green-400';
+            }
+
+            const html = `
+                <tr class="hover:bg-white/5 transition border-b border-white/5 last:border-0">
+                    <td class="p-3">
+                        <p class="font-bold text-white">${name}</p>
+                        <p class="text-[10px] text-gray-500">${dateStr}</p>
+                    </td>
+                    <td class="p-3 text-right">
+                        <span class="text-xs font-bold ${statusColor}">${status}</span>
+                        <p class="text-[10px] text-gray-500">${info}</p>
+                    </td>
+                </tr>
+            `;
+            list.insertAdjacentHTML('beforeend', html);
+        }
+
+        async function updateBookingStatus(id, status, btn) {
+            // Confirm action
+            const actionText = status === 'Completed' ? "mark this job as COMPLETE" : status.toLowerCase();
+            if (!confirm(`Are you sure you want to ${actionText}?`)) return;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/booking/status`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ booking_id: id, status: status })
+                });
+
+                if (res.ok) {
+                    alert(`Job Marked as ${status}`);
+                    // Refresh dash to move cards to history
+                    fetchActiveJobs();
+                } else { alert("Error updating status"); }
+            } catch (e) { alert("Server Error"); }
+        }
+
+        function showSOSAlert(sosData) {
+            document.getElementById('sos-issue').innerText = sosData.issue || "Emergency Assistance Needed";
+            document.getElementById('sos-distance').innerText = "Calculating Route...";
+            document.getElementById('sos-alert-modal').classList.remove('hidden');
+
+            // Set Navigate Button
+            const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${sosData.lat},${sosData.lng}`;
+            document.getElementById('sos-navigate-btn').href = googleMapsUrl;
+
+            // Initialize Map
+            setTimeout(() => {
+                if (sosMap) {
+                    sosMap.remove();
+                }
+                const lat = parseFloat(sosData.lat);
+                const lng = parseFloat(sosData.lng);
+
+                sosMap = L.map('sos-map').setView([lat, lng], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(sosMap);
+                L.marker([lat, lng]).addTo(sosMap).bindPopup("<b>User Location</b><br>" + (sosData.issue || "Help Needed")).openPopup();
+            }, 100); // Small delay to ensure modal is rendered
+        }
+
+        async function acceptSOS() {
+            if (!currentSOSId) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/sos/respond`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sos_id: currentSOSId, status: 'Accepted' })
+                });
+
+                if (res.ok) {
+                    alert("Job Accepted! You can now navigate to the user location.");
+                    document.getElementById('sos-alert-modal').classList.add('hidden');
+
+                    // Add Job to Dashboard
+                    if (currentSOSData) {
+                        addJobToDashboard(currentSOSData);
+                        switchDashTab('appointments');
+                    }
+                }
+            } catch (e) {
+                alert("Failed to accept job");
+            }
+        }
+
+        function ignoreSOS() {
+            // Just hide it locally for now (in a real app, maybe mark as ignored on server)
+            document.getElementById('sos-alert-modal').classList.add('hidden');
+        }
+
+        function addJobToDashboard(sosData) {
+            const list = document.getElementById('job-list');
+            const noMsg = document.getElementById('no-jobs-msg');
+            if (noMsg) noMsg.classList.add('hidden');
+
+            const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${sosData.lat},${sosData.lng}`;
+
+            const card = document.createElement('div');
+            // Added 'job-card' class for robust selecting
+            card.className = "job-card p-6 hover:bg-white/5 transition flex items-start justify-between gap-4 border-l-4 border-red-500 bg-red-900/10 mb-4";
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded">EMERGENCY SOS</span>
+                        <span class="text-gray-400 text-xs">${new Date(sosData.created_at || Date.now()).toLocaleTimeString()}</span>
+                    </div>
+                    <h3 class="font-bold text-white text-lg">${sosData.issue || "Breakdown"}</h3>
+                    <p class="text-sm text-gray-400 mt-1">Location: ${parseFloat(sosData.lat).toFixed(4)}, ${parseFloat(sosData.lng).toFixed(4)}</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <a href="${googleMapsUrl}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-location-arrow"></i> Navigate (Live Loc)
+                    </a>
+                    <button onclick="markJobDone(${sosData.id}, this)" class="bg-white/10 hover:bg-green-500/20 text-green-400 px-4 py-2 rounded-lg text-sm font-bold border border-green-500/30">
+                        <i class="fa-solid fa-check"></i> Mark Done
+                    </button>
+                </div>
+            `;
+            list.prepend(card);
+        }
+
+        // --- NEW: Mark Done Function (Updated for robustness) ---
+        async function markJobDone(sosId, btn) {
+            if (!confirm("Are you sure this job is complete?")) return;
+
+            // Visual feedback
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/sos/respond`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sos_id: sosId, status: 'Resolved' })
+                });
+
+                if (res.ok) {
+                    // Remove the card using specific class selector
+                    const card = btn.closest('.job-card');
+                    if (card) {
+                        card.remove();
+                    } else {
+                        // Fallback
+                        btn.parentElement.parentElement.remove();
+                    }
+
+                    // Show empty state if list is empty
+                    const list = document.getElementById('job-list');
+                    const visibleJobs = list.querySelectorAll('.job-card');
+
+                    if (visibleJobs.length === 0) {
+                        const noMsg = document.getElementById('no-jobs-msg');
+                        if (noMsg) noMsg.classList.remove('hidden');
+                    }
+
+                    alert("Job marked as resolved!");
+                    fetchActiveJobs(); // Refresh to update history
+                } else {
+                    alert("Failed to update status.");
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Failed to update job status. Check connection.");
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
+
+        // --- SETUP MAP LOGIC ---
+        function initSetupMap(lat = 19.0760, lng = 72.8777) {
+            setTimeout(() => {
+                if (setupMap) setupMap.remove();
+                setupMap = L.map('setup-map').setView([lat, lng], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(setupMap);
+
+                // Add marker if location exists
+                if (lat && lng) {
+                    setupMarker = L.marker([lat, lng]).addTo(setupMap);
+                }
+
+                // Click handler
+                setupMap.on('click', function (e) {
+                    if (setupMarker) setupMap.removeLayer(setupMarker);
+                    setupMarker = L.marker(e.latlng).addTo(setupMap);
+                    document.getElementById('setupLat').value = e.latlng.lat;
+                    document.getElementById('setupLng').value = e.latlng.lng;
+                });
+            }, 500);
+        }
+
+        function useCurrentLocationForSetup() {
+            if (!navigator.geolocation) { alert("Geolocation not supported by this browser."); return; }
+
+            navigator.geolocation.getCurrentPosition(pos => {
+                const { latitude, longitude } = pos.coords;
+                document.getElementById('setupLat').value = latitude;
+                document.getElementById('setupLng').value = longitude;
+
+                if (setupMap) {
+                    setupMap.setView([latitude, longitude], 15);
+                    if (setupMarker) setupMap.removeLayer(setupMarker);
+                    setupMarker = L.marker([latitude, longitude]).addTo(setupMap);
+                }
+                alert("Location Detected & Set!");
+            }, err => {
+                console.error(err);
+                alert("Location access denied. Please allow GPS access.");
+            });
+        }
+
+        // --- EXISTING FUNCTIONS ---
+
+        function openModal(type) { document.getElementById('auth-modal').classList.remove('hidden'); switchMode(type); }
+        function closeModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        function switchMode(type) {
+            document.getElementById('auth-content').classList.remove('hidden');
+            document.getElementById('profile-creation-step').classList.add('hidden');
+            document.getElementById('form-login').classList.toggle('hidden', type !== 'login');
+            document.getElementById('form-signup').classList.toggle('hidden', type !== 'signup');
+            document.getElementById('modal-title').innerText = type === 'login' ? "Partner Login" : "Register Garage";
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const contact = document.getElementById('loginContact').value;
+            const password = document.getElementById('loginPass').value;
+            try {
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact, password, role: 'mechanic' })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    if (result.role === 'mechanic') {
+                        localStorage.setItem('mechanic_user_id', result.user_id);
+                        if (result.approval_status) localStorage.setItem('mechanic_status', result.approval_status);
+                        else localStorage.setItem('mechanic_status', 'Approved');
+                        closeModal();
+                        checkStatus(result.user_id);
+                    } else { alert("Access Denied: Not a Mechanic account"); }
+                } else { alert("Login Failed: " + (result.error || "Check credentials")); }
+            } catch (error) { alert("Server error. Check Backend."); }
+        }
+
+        async function checkStatus(userId) {
+            const uid = userId || localStorage.getItem('mechanic_user_id');
+            if (!uid) return;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/profile?user_id=${uid}`);
+                if (res.ok) {
+                    const d = await res.json();
+
+                    if (!d.shop_name) {
+                        // First time setup flow
+                        document.getElementById('auth-view').classList.remove('hidden');
+                        document.getElementById('dashboard-view').classList.add('hidden');
+                        document.getElementById('pending-approval-view').classList.add('hidden');
+                        document.getElementById('auth-modal').classList.remove('hidden');
+                        document.getElementById('auth-content').classList.add('hidden');
+                        document.getElementById('profile-creation-step').classList.remove('hidden');
+                        document.getElementById('setupUserId').value = uid;
+                        document.getElementById('copy-address-btn-container').classList.add('hidden');
+                        initSetupMap();
+                        window.isAddingShop = false;
+                        return;
+                    }
+
+                    if (d.approval_status === 'Pending' || !d.approval_status) {
+                        document.getElementById('pending-approval-view').classList.remove('hidden');
+                        document.getElementById('dashboard-view').classList.add('hidden');
+                        document.getElementById('auth-view').classList.add('hidden');
+                    } else if (d.approval_status === 'Approved') {
+                        document.getElementById('pending-approval-view').classList.add('hidden');
+                        loadDashboard();
+                        initChart(d.earnings_data);
+                    } else if (d.approval_status === 'Rejected') {
+                        alert("Your application was rejected.");
+                        handleLogout();
+                    }
+                } else {
+                    // Fallback using stored status if API fails
+                    const backupStatus = localStorage.getItem('mechanic_status');
+                    if (backupStatus === 'Approved') {
+                        document.getElementById('pending-approval-view').classList.add('hidden');
+                        loadDashboard();
+                    } else {
+                        // Assume pending/error if no stored status
+                        alert("Could not verify account status.");
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+                // Network error fallback - try to show dash if we think they are approved
+                const backupStatus = localStorage.getItem('mechanic_status');
+                if (backupStatus === 'Approved') loadDashboard();
+            }
+        }
+
+        async function handleSignupStep1(e) {
+            e.preventDefault();
+            const n = document.getElementById('regName').value, em = document.getElementById('regEmail').value, c = document.getElementById('regContact').value, p = document.getElementById('regPass').value, cp = document.getElementById('regConfirmPass').value;
+            if (p !== cp) { alert("Passwords do not match!"); return; }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: n, email: em, contact: c, password: p, role: 'mechanic' })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    document.getElementById('auth-content').classList.add('hidden');
+                    document.getElementById('profile-creation-step').classList.remove('hidden');
+                    document.getElementById('copy-address-btn-container').classList.add('hidden');
+
+                    if (data.user_id) {
+                        document.getElementById('setupUserId').value = data.user_id;
+                        localStorage.setItem('mechanic_user_id', data.user_id);
+                    }
+
+                    initSetupMap();
+                    window.isAddingShop = false;
+                } else { alert("Error: " + data.error); }
+            } catch (e) { alert("Server error"); console.error(e); }
+        }
+
+        function initChart(serverData) {
+            const ctx = document.getElementById('earningsChart').getContext('2d');
+            let labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            let data = [12000, 19000, 15000, 22000, 18000, 25000, 21000];
+
+            if (serverData && serverData.labels && serverData.data) {
+                const total = serverData.data.reduce((a, b) => a + b, 0);
+                if (total > 0) {
+                    labels = serverData.labels;
+                    data = serverData.data;
+                }
+            }
+
+            if (window.myEarningsChart) { window.myEarningsChart.destroy(); }
+
+            window.myEarningsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Earnings (₹)',
+                        data: data,
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        borderColor: 'rgba(34, 197, 94, 1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: 'rgba(34, 197, 94, 1)',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: 'rgba(255, 255, 255, 0.6)' } },
+                        x: { grid: { display: false }, ticks: { color: 'rgba(255, 255, 255, 0.6)' } }
+                    }
+                }
+            });
+        }
+
+        let base64Image = "";
+        function handleImagePreview(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const MAX_SIZE = 800;
+                        let width = img.width; let height = img.height;
+                        if (width > height) { if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; } }
+                        else { if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; } }
+                        canvas.width = width; canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                        document.getElementById('previewImage').src = compressedDataUrl;
+                        document.getElementById('previewImage').classList.remove('hidden');
+                        document.getElementById('uploadIcon').classList.add('hidden');
+                        base64Image = compressedDataUrl;
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function handleProfileSetup(e) {
+            e.preventDefault();
+            const userId = document.getElementById('setupUserId').value || localStorage.getItem('mechanic_user_id');
+            if (!userId) { alert("Please login first."); closeModal(); return; }
+
+            const checkboxServices = Array.from(document.querySelectorAll('input[name="services"]:checked')).map(cb => cb.value);
+            const otherServices = document.getElementById('setupServices').value.trim();
+            let allServices = checkboxServices.join(', ');
+            if (otherServices) allServices += (allServices ? ', ' : '') + otherServices;
+
+            const profileData = {
+                user_id: userId,
+                shopName: document.getElementById('setupShopName').value,
+                state: document.getElementById('setupState').value,
+                district: document.getElementById('setupDistrict').value,
+                city: document.getElementById('setupCity').value,
+                pincode: document.getElementById('setupPincode').value,
+                experience: document.getElementById('setupExp').value,
+                opening_days: document.getElementById('setupDays').value,
+                opening_time: document.getElementById('setupOpenTime').value,
+                closing_time: document.getElementById('setupCloseTime').value,
+                lunch_break: document.getElementById('setupLunch').value,
+                address: document.getElementById('setupAddress').value,
+                latitude: document.getElementById('setupLat').value || null,
+                longitude: document.getElementById('setupLng').value || null,
+                certification: allServices,
+                store_image: base64Image || null,
+                shop_est_date: new Date().toISOString().split('T')[0]
+            };
+
+            if (window.isEditingShop && window.editingShopId) {
+                profileData.shop_id = window.editingShopId;
+            }
+
+            let endpoint = '/mechanic/profile';
+            if (window.isEditingShop) {
+                if (window.editingShopType === 'main') endpoint = '/mechanic/profile';
+                else endpoint = '/mechanic/shops';
+            } else if (window.isAddingShop) {
+                endpoint = '/mechanic/shops';
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profileData)
+                });
+
+                if (res.ok) {
+                    const msg = window.isEditingShop ? "Shop Updated Successfully!" : (window.isAddingShop ? "New Branch Added!" : "Profile Submitted!");
+                    alert(msg);
+                    closeModal();
+
+                    if (window.isAddingShop || window.isEditingShop) {
+                        switchDashTab('shops'); // This triggers fetchShops()
+                    } else {
+                        checkStatus(userId);
+                    }
+
+                    // IMPORTANT: Reset Flags
+                    window.isAddingShop = false;
+                    window.isEditingShop = false;
+                    window.editingShopId = null;
+
+                } else {
+                    const data = await res.json();
+                    alert("Failed to save: " + (data.error || "Unknown error"));
+                }
+            } catch (e) {
+                console.error("Network Error:", e);
+                alert("Server Connection Error: " + e.message);
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('mechanic_user_id');
+            document.getElementById('auth-view').classList.remove('hidden');
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('pending-approval-view').classList.add('hidden');
+        }
+
+        function loadDashboard() {
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            document.getElementById('pending-approval-view').classList.add('hidden');
+            switchDashTab('home');
+            fetchProfileData();
+            fetchActiveJobs();
+        }
+
+        function switchDashTab(tabName) {
+            document.querySelectorAll('.dash-tab').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            document.querySelectorAll('.dash-nav-btn').forEach(btn => btn.classList.remove('active'));
+            const btn = document.getElementById('btn-' + tabName);
+            if (btn) btn.classList.add('active');
+
+            if (tabName === 'reviews') fetchReviews();
+            if (tabName === 'profile' || tabName === 'shops') fetchProfileData();
+            if (tabName === 'shops') fetchShops();
+            if (tabName === 'appointments') fetchActiveJobs();
+            if (tabName === 'service_centers') fetchServiceCenters();
+        }
+
+        function enableEdit() {
+            const inputs = document.querySelectorAll('#profileForm input');
+            inputs.forEach(input => { if (input.id !== 'profContact') input.disabled = false; });
+            document.getElementById('btnEdit').classList.add('hidden');
+            document.getElementById('btnSave').classList.remove('hidden');
+        }
+
+        async function fetchProfileData() {
+            const uid = localStorage.getItem('mechanic_user_id');
+            if (!uid) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/profile?user_id=${uid}`);
+                if (res.ok) {
+                    const d = await res.json();
+                    document.getElementById('profName').value = d.name || '';
+                    document.getElementById('profShop').value = d.shop_name || '';
+                    document.getElementById('profContact').value = d.contact || '';
+                    document.getElementById('profEmail').value = d.email || '';
+                    document.getElementById('profCert').value = d.certification || '';
+                    document.getElementById('profExp').value = d.experience || '';
+
+                    if (document.getElementById('shop-card-name')) {
+                        document.getElementById('shop-card-name').innerText = d.shop_name || 'My Shop';
+                        document.getElementById('shop-card-loc').innerText = d.city || 'Location';
+                        document.getElementById('shop-card-time').innerText = (d.opening_time || '') + ' - ' + (d.closing_time || '');
+                        if (d.store_image) document.getElementById('shop-card-img').src = d.store_image;
+                    }
+
+                    const toggle = document.getElementById('toggle');
+                    const statusMsg = document.getElementById('shop-status-msg');
+                    const statusLabel = document.getElementById('shop-status-label');
+
+                    if (d.approval_status === 'Approved') {
+                        toggle.disabled = false;
+                        statusLabel.innerText = "Accepting Online Orders";
+                        statusMsg.innerText = "Turn this off if the shop is full or closed.";
+                        toggleStatus(toggle);
+                    } else {
+                        toggle.disabled = true;
+                        toggle.checked = false;
+                        statusLabel.innerText = "Status Locked";
+                        statusMsg.innerText = "Account not approved yet.";
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function toggleStatus(checkbox) {
+            const statusText = document.getElementById('status-text');
+            const statusIndicator = document.getElementById('status-indicator');
+            const toggleBg = checkbox.parentElement.querySelector('.toggle-bg');
+            const dot = checkbox.parentElement.querySelector('.dot');
+
+            if (checkbox.checked) {
+                statusText.innerText = "Online";
+                statusText.classList.remove('text-gray-400');
+                statusText.classList.add('text-green-400');
+                statusIndicator.className = "w-2 h-2 bg-green-500 rounded-full animate-pulse mr-2 shadow-[0_0_10px_#22c55e]";
+
+                toggleBg.classList.remove('bg-gray-600');
+                toggleBg.classList.add('bg-green-500');
+                dot.classList.add('translate-x-full');
+            } else {
+                statusText.innerText = "Offline";
+                statusText.classList.remove('text-green-400');
+                statusText.classList.add('text-gray-400');
+                statusIndicator.className = "w-2 h-2 bg-gray-500 rounded-full mr-2";
+
+                toggleBg.classList.remove('bg-green-500');
+                toggleBg.classList.add('bg-gray-600');
+                dot.classList.remove('translate-x-full');
+            }
+        }
+
+        function addNewShop() {
+            if (confirm("Add a new shop branch to this account?")) {
+                document.getElementById('form-profile-setup').reset();
+                document.getElementById('previewImage').src = "";
+                document.getElementById('previewImage').classList.add('hidden');
+                document.getElementById('uploadIcon').classList.remove('hidden');
+                base64Image = "";
+
+                const currentUserId = localStorage.getItem('mechanic_user_id');
+                document.getElementById('setupUserId').value = currentUserId;
+
+                // Set flag to true
+                window.isAddingShop = true;
+
+                const btnContainer = document.getElementById('copy-address-btn-container');
+                if (btnContainer) btnContainer.classList.remove('hidden');
+
+                document.getElementById('modal-title').innerText = "Add New Branch";
+                document.getElementById('auth-modal').classList.remove('hidden');
+                document.getElementById('auth-content').classList.add('hidden');
+                document.getElementById('profile-creation-step').classList.remove('hidden');
+            }
+        }
+
+        async function copyMainAddress() {
+            const uid = localStorage.getItem('mechanic_user_id');
+            if (!uid) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/profile?user_id=${uid}`);
+                const d = await res.json();
+                if (res.ok && !d.error) {
+                    document.getElementById('setupState').value = d.state || '';
+                    document.getElementById('setupDistrict').value = d.district || '';
+                    document.getElementById('setupCity').value = d.city || '';
+                    document.getElementById('setupPincode').value = d.pincode || '';
+                    document.getElementById('setupAddress').value = d.address || '';
+                    alert("Address Copied from Main Profile!");
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchReviews() {
+            const uid = localStorage.getItem('mechanic_user_id');
+            try {
+                const res = await fetch(`${API_BASE_URL}/reviews?mechanic_id=${uid}`);
+                const data = await res.json();
+                document.getElementById('review-avg').innerText = data.average_rating || '0.0';
+                document.getElementById('dash-rating').innerText = data.average_rating || '0.0';
+                const cont = document.getElementById('reviews-container');
+                if (!data.reviews.length) { cont.innerHTML = `<div class="text-center py-10 glass-card">No reviews yet.</div>`; return; }
+                cont.innerHTML = data.reviews.map(r => `
+                    <div class="glass-card p-4 hover:bg-white/5 transition">
+                        <div class="flex justify-between"><h4 class="font-bold text-white">${r.user_name}</h4><div class="text-amber-400">${generateStars(r.rating)}</div></div>
+                        <p class="text-gray-300 text-sm mt-2">${r.comment}</p>
+                    </div>`).join('');
+            } catch (e) { document.getElementById('reviews-container').innerHTML = `<div class="text-center py-10 text-red-400">Failed to load</div>`; }
+        }
+
+        function generateStars(n) { return Array(5).fill(0).map((_, i) => i < n ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star text-gray-500"></i>').join(''); }
+
+        async function fetchShops() {
+            const uid = localStorage.getItem('mechanic_user_id');
+            const container = document.getElementById('shops-container');
+            container.innerHTML = '<div class="text-white">Loading...</div>';
+
+            try {
+                let mainShop = null;
+                try {
+                    const profileRes = await fetch(`${API_BASE_URL}/mechanic/profile?user_id=${uid}`);
+                    if (profileRes.ok) mainShop = await profileRes.json();
+                } catch (e) { console.warn("Failed to load main shop", e); }
+
+                let branches = [];
+                try {
+                    const branchesRes = await fetch(`${API_BASE_URL}/mechanic/shops?mechanic_id=${uid}`);
+                    if (branchesRes.ok) branches = await branchesRes.json();
+                } catch (e) { console.warn("Failed to load branches", e); }
+
+                // STORE GLOBALLY FOR EDITING
+                window.allShops = {
+                    main: mainShop,
+                    branches: branches
+                };
+
+                let html = '';
+
+                // Render Main Shop Card
+                if (mainShop && !mainShop.error && mainShop.shop_name) {
+                    html += createShopCard(mainShop, true);
+                }
+
+                // Render Branches - with safety check
+                if (Array.isArray(branches) && branches.length > 0) {
+                    branches.forEach(branch => {
+                        html += createShopCard(branch, false);
+                    });
+                }
+
+                // Add New Card
+                html += `
+                    <div onclick="addNewShop()" class="glass-card border-dashed border-2 border-white/20 flex flex-col items-center justify-center p-8 hover:bg-white/5 transition cursor-pointer text-gray-400 hover:text-white hover:border-amber-400 group min-h-[300px]">
+                        <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition border border-white/10">
+                            <i class="fa-solid fa-plus text-2xl text-amber-500"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Register New Branch</h3>
+                        <p class="text-sm text-center mt-2 opacity-60">Expand your business to new locations</p>
+                    </div>`;
+
+                container.innerHTML = html;
+
+            } catch (e) {
+                console.error(e);
+                container.innerHTML = '<div class="text-red-400">Failed to load shops. Check backend connection.</div>';
+            }
+        }
+
+        function createShopCard(data, isMain) {
+            const typeStr = isMain ? 'main' : 'branch';
+            return `
+            <div class="glass-card group hover:bg-white/10 transition duration-300 relative overflow-hidden">
+                 <div class="absolute top-0 right-0 ${isMain ? 'bg-green-500' : 'bg-blue-500'} text-black text-xs font-bold px-3 py-1 rounded-bl-lg z-10">
+                    ${isMain ? 'Main Branch' : 'Branch'}
+                 </div>
+                 <div class="h-40 bg-gray-800 relative">
+                    <img src="${data.store_image || 'https://via.placeholder.com/400'}" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                    <div class="absolute bottom-4 left-4">
+                        <h3 class="font-bold text-xl text-white">${data.shop_name}</h3>
+                        <p class="text-xs text-amber-400"><i class="fa-solid fa-location-dot mr-1"></i> ${data.city}</p>
+                    </div>
+                 </div>
+                 <div class="p-5">
+                     <div class="flex justify-between text-sm text-gray-300 mb-4">
+                         <span><i class="fa-solid fa-clock mr-1"></i> ${data.opening_time} - ${data.closing_time}</span>
+                         <span><i class="fa-solid fa-star text-yellow-500 mr-1"></i> 4.8</span>
+                     </div>
+                     <div class="flex gap-2">
+                         <button onclick="editShop(${data.id}, '${typeStr}')" class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2 rounded-lg text-sm font-medium transition border border-white/10">Manage</button>
+                         <button onclick="closeShop(${data.id}, '${typeStr}')" class="flex-1 bg-white/10 hover:bg-red-500/20 text-white hover:text-red-300 py-2 rounded-lg text-sm font-medium transition border border-white/10">Close</button>
+                     </div>
+                 </div>
+            </div>`;
+        }
+
+        function editShop(id, type) {
+            let shop = null;
+            if (type === 'main') {
+                shop = window.allShops.main;
+            } else {
+                shop = window.allShops.branches.find(b => b.id === id);
+            }
+
+            if (!shop) { alert("Error: Shop data not found."); return; }
+
+            document.getElementById('setupUserId').value = localStorage.getItem('mechanic_user_id');
+            document.getElementById('setupShopName').value = shop.shop_name || '';
+            document.getElementById('setupState').value = shop.state || '';
+            document.getElementById('setupDistrict').value = shop.district || '';
+            document.getElementById('setupCity').value = shop.city || '';
+            document.getElementById('setupPincode').value = shop.pincode || '';
+            document.getElementById('setupExp').value = shop.experience || '';
+            document.getElementById('setupDays').value = shop.opening_days || '';
+            document.getElementById('setupOpenTime').value = shop.opening_time || '';
+            document.getElementById('setupCloseTime').value = shop.closing_time || '';
+            document.getElementById('setupLunch').value = shop.lunch_break || '';
+            document.getElementById('setupAddress').value = shop.address || '';
+            document.getElementById('setupServices').value = '';
+
+            document.getElementById('setupLat').value = shop.latitude || '';
+            document.getElementById('setupLng').value = shop.longitude || '';
+
+            const services = (shop.certification || '').split(', ');
+            document.querySelectorAll('input[name="services"]').forEach(cb => {
+                cb.checked = services.includes(cb.value);
+            });
+            const standard = ['Bike', 'Car', 'Towing', 'Wash'];
+            const others = services.filter(s => !standard.includes(s)).join(', ');
+            document.getElementById('setupServices').value = others;
+
+            if (shop.store_image) {
+                document.getElementById('previewImage').src = shop.store_image;
+                document.getElementById('previewImage').classList.remove('hidden');
+                document.getElementById('uploadIcon').classList.add('hidden');
+                base64Image = shop.store_image;
+            } else {
+                document.getElementById('previewImage').src = "";
+                document.getElementById('previewImage').classList.add('hidden');
+                document.getElementById('uploadIcon').classList.remove('hidden');
+                base64Image = "";
+            }
+
+            window.isAddingShop = false;
+            window.isEditingShop = true;
+            window.editingShopId = id;
+            window.editingShopType = type;
+
+            document.getElementById('copy-address-btn-container').classList.add('hidden');
+            document.getElementById('profile-setup-title').innerText = "Edit Shop Details";
+            document.getElementById('submit-shop-btn').innerText = "Update Shop Profile";
+
+            initSetupMap(shop.latitude, shop.longitude);
+
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-content').classList.add('hidden');
+            document.getElementById('profile-creation-step').classList.remove('hidden');
+        }
+
+        async function closeShop(id, type) {
+            if (type === 'main') {
+                alert("You cannot close your Main Branch directly. Please contact admin support to deactivate your entire account.");
+                return;
+            }
+
+            if (!confirm("Are you sure you want to permanently close and delete this branch? This action cannot be undone.")) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/shops?shop_id=${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (res.ok) {
+                    alert("Branch closed successfully.");
+                    fetchShops();
+                } else {
+                    const data = await res.json();
+                    alert("Error: " + (data.error || "Failed to delete shop"));
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Server error while deleting shop.");
+            }
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('mechanic_user_id');
+            const data = {
+                user_id: uid,
+                mechName: document.getElementById('profName').value,
+                email: document.getElementById('profEmail').value,
+                shopName: document.getElementById('profShop').value,
+                certification: document.getElementById('profCert').value
+            };
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanic/profile`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert("Profile Updated");
+                    document.querySelectorAll('#profileForm input').forEach(input => {
+                        if (input.id !== 'profContact') input.disabled = true;
+                    });
+                    document.getElementById('btnEdit').classList.remove('hidden');
+                    document.getElementById('btnSave').classList.add('hidden');
+                }
+            } catch (e) { alert("Update failed"); }
+        }
+
+        window.onload = function () {
+            const uid = localStorage.getItem('mechanic_user_id');
+            if (uid) checkStatus(uid);
+            // Hide loading screen
+            const loader = document.getElementById('page-loader');
+            if (loader) { loader.classList.add('fade-out'); setTimeout(() => loader.remove(), 500); }
+        }
+    </script>
+    <script src="theme.js"></script>
+</body>
+
+</html>

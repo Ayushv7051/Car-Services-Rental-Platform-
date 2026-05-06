@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - CarTrade</title>
+    <link href="tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .bg-fixed-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .glass-nav {
+            backdrop-filter: blur(12px);
+        }
+
+        .glass-card {
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 130, 246, 0.3);
+            /* Blue border on hover */
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            font-size: 24px;
+            margin-bottom: 1rem;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+
+<body class="flex flex-col">
+
+    <div class="bg-fixed-layer"></div>
+
+    <!-- NAVBAR -->
+    <nav class="glass-nav px-6 py-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='index.html'">
+                <div
+                    class="bg-gradient-to-tr from-emerald-500 to-teal-400 text-white p-2.5 rounded-xl shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-car-on"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight leading-none text-white">Car<span
+                            class="text-emerald-400">Trade</span></h1>
+                    <p class="text-[10px] text-gray-400 tracking-wide">ABOUT US</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <!-- Premium Theme Toggle Pill -->
+                <div class="relative" title="Switch Theme">
+                    <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                        <div class="theme-toggle-stars">
+                            <span></span><span style="width:3px;height:3px"></span><span></span>
+                        </div>
+                        <div class="theme-toggle-sun">☀</div>
+                        <div class="theme-toggle-knob">
+                            <i class="fa-solid fa-moon theme-icon"></i>
+                        </div>
+                    </button>
+                </div>
+                <a href="index.html" class="text-gray-300 hover:text-white transition text-sm font-medium">Home</a>
+                <a href="support.html?role=user"
+                    class="text-gray-300 hover:text-white transition text-sm font-medium">Support</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="relative pt-20 pb-16 px-6 text-center">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-black mb-6 tracking-tight leading-tight">
+                Revolutionizing the <br>
+                <span class="gradient-text">Automotive Experience</span>
+            </h1>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+                CarTrade connects car enthusiasts, sellers, mechanics, and rental agencies in one seamless ecosystem.
+                Whether you're buying your dream car, fixing a breakdown, or planning a road trip, we've got you
+                covered.
+            </p>
+        </div>
+    </header>
+
+    <!-- ROLES GRID -->
+    <main class="flex-grow max-w-7xl mx-auto px-6 pb-20 w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            <!-- USER -->
+            <div class="glass-card p-8 border-t-4 border-t-blue-500">
+                <div class="role-badge bg-blue-500/20 text-blue-400">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">For Users</h3>
+                <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                    The heart of our platform. Users can browse thousands of new and used cars, book test drives,
+                    request mechanic services, and rent vehicles instantly.
+                </p>
+                <ul class="text-xs text-gray-500 space-y-2">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Browse & Buy
+                        Cars</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Book Mechanic
+                        Appointments</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Rent Vehicles
+                        for Trips</li>
+                </ul>
+            </div>
+
+            <!-- SELLER -->
+            <div class="glass-card p-8 border-t-4 border-t-emerald-500">
+                <div class="role-badge bg-emerald-500/20 text-emerald-400">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">For Sellers</h3>
+                <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                    Showrooms and individual sellers can list their inventory to a massive audience. Manage leads,
+                    schedule test drives, and close deals faster.
+                </p>
+                <ul class="text-xs text-gray-500 space-y-2">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> List New &
+                        Used Inventory</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Manage Test
+                        Drive Requests</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Run Service
+                        Centers</li>
+                </ul>
+            </div>
+
+            <!-- MECHANIC -->
+            <div class="glass-card p-8 border-t-4 border-t-orange-500">
+                <div class="role-badge bg-orange-500/20 text-orange-400">
+                    <i class="fa-solid fa-wrench"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">For Mechanics</h3>
+                <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                    Local garages and certified mechanics can grow their business. Receive SOS alerts from nearby
+                    breakdowns and manage service bookings online.
+                </p>
+                <ul class="text-xs text-gray-500 space-y-2">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-orange-500"></i> Receive SOS
+                        Alerts</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-orange-500"></i> Manage Repair
+                        Appointments</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-orange-500"></i> Showcase
+                        Certifications</li>
+                </ul>
+            </div>
+
+            <!-- RENTAL -->
+            <div class="glass-card p-8 border-t-4 border-t-purple-500">
+                <div class="role-badge bg-purple-500/20 text-purple-400">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">For Rentals</h3>
+                <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                    Rental agencies can list their fleet with availability calendars. Streamline the booking process and
+                    reach travelers looking for reliable rides.
+                </p>
+                <ul class="text-xs text-gray-500 space-y-2">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500"></i> Manage Fleet
+                        Availability</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500"></i> Instant
+                        Booking System</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500"></i> Track Rental
+                        History</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- STATS SECTION -->
+        <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 text-center border-t border-white/5 pt-12 mb-12">
+            <div>
+                <div class="text-3xl font-black text-white mb-1">10k+</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest">Active Users</div>
+            </div>
+            <div>
+                <div class="text-3xl font-black text-white mb-1">500+</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest">Verified Showrooms</div>
+            </div>
+            <div>
+                <div class="text-3xl font-black text-white mb-1">1.2k+</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest">Certified Mechanics</div>
+            </div>
+            <div>
+                <div class="text-3xl font-black text-white mb-1">24/7</div>
+                <div class="text-xs text-gray-500 uppercase tracking-widest">Support Available</div>
+            </div>
+        </div>
+
+        <!-- PRIVACY POLICY SECTION (FIXED ID) -->
+        <section id="privacy-policy" class="max-w-4xl mx-auto px-6 py-16 border-t border-white/5">
+            <h2 class="text-3xl font-bold text-white mb-8 text-center">Privacy Policy</h2>
+            <div
+                class="space-y-8 text-gray-400 text-sm leading-relaxed bg-white/5 p-8 rounded-2xl border border-white/5">
+                <p>At CarTrade, we value your privacy and are committed to protecting your personal data. This policy
+                    outlines how we collect, use, and safeguard your information.</p>
+
+                <div>
+                    <h3 class="text-white font-bold mb-2 text-base">1. Information Collection</h3>
+                    <p>We collect information you provide directly to us, such as when you create an account, list a
+                        vehicle, or contact support. This includes your name, email address, phone number, and location
+                        data.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold mb-2 text-base">2. Use of Information</h3>
+                    <p>We use your information to facilitate transactions, connect buyers with sellers, provide customer
+                        support, and improve our platform's functionality. We do not sell your personal data to third
+                        parties.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold mb-2 text-base">3. Data Security</h3>
+                    <p>We implement industry-standard security measures to protect your data from unauthorized access,
+                        alteration, or disclosure. However, no method of transmission over the internet is 100% secure.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold mb-2 text-base">4. Contact Us</h3>
+                    <p>If you have any questions about this Privacy Policy, please contact our support team at <a
+                            href="mailto:privacy@cartrade.com"
+                            class="text-blue-400 hover:underline">privacy@cartrade.com</a>.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/5 py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <h2 class="text-xl font-bold text-white">CarTrade</h2>
+                <p class="text-sm text-gray-500 mt-1">&copy; 2024 CarTrade Inc. All rights reserved.</p>
+            </div>
+            <div class="flex gap-6">
+                <a href="#" class="text-gray-400 hover:text-white transition"><i
+                        class="fa-brands fa-twitter text-xl"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i
+                        class="fa-brands fa-facebook text-xl"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i
+                        class="fa-brands fa-instagram text-xl"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i
+                        class="fa-brands fa-linkedin text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+</body>
+
+</html>

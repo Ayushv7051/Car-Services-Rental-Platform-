@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarTrade - Buy, Sell & Rent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://unpkg.com">
+    <!-- Google Fonts: non-blocking -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <!-- Compiled Tailwind CSS: loads instantly from disk -->
+    <link href="tailwind.css" rel="stylesheet">
+    <!-- Font Awesome: non-blocking -->
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"></noscript>
+    <!-- Leaflet Map CSS/JS: non-blocking -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></noscript>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .bg-fixed-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: var(--bg-fixed);
+        }
+
+        .glass-nav {
+            background: var(--bg-nav);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(52, 211, 153, 0.3);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .search-pill.active {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .search-pill {
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.2s;
+            border-radius: 9999px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .search-pill:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .hero-input {
+            background: white;
+            color: #0f172a;
+            border: none;
+            outline: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .glass-input:focus {
+            background: var(--bg-hover);
+            border-color: #34d399;
+            outline: none;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #10b981;
+            margin-top: -6px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 2px;
+        }
+
+        .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .group:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .img-badge {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .sos-pulse {
+            animation: sosPulse 2s infinite;
+        }
+
+        @keyframes sosPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        /* Floating SOS Button */
+        .floating-sos {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.5);
+            cursor: pointer;
+            z-index: 999;
+            transition: transform 0.3s;
+            animation: sosPulse 2s infinite;
+        }
+
+        .floating-sos:hover {
+            transform: scale(1.1);
+        }
+
+        /* Chatbot Styles */
+        .chat-slide-up {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Tabs in Modal */
+        .modal-tab-btn {
+            padding: 10px 15px;
+            border-bottom: 2px solid transparent;
+            color: #94a3b8;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .modal-tab-btn.active {
+            color: #10b981;
+            border-color: #10b981;
+        }
+
+        .modal-tab-btn:hover {
+            color: #f1f5f9;
+        }
+
+        .booking-tab-content {
+            display: none;
+        }
+
+        .booking-tab-content.active {
+            display: block;
+        }
+
+        /* Payment Modal Styles */
+        .payment-loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #10b981;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+
+<body class="flex flex-col">
+
+    <div class="bg-fixed-layer"></div>
+
+    <!-- NAVBAR -->
+    <nav class="glass-nav px-6 py-4 sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.reload()">
+                <div
+                    class="bg-gradient-to-tr from-emerald-500 to-teal-400 text-white p-2.5 rounded-xl shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-car-on"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight leading-none text-white">Car<span
+                            class="text-emerald-400">Trade</span></h1>
+                    <p class="text-[10px] text-gray-400 tracking-wide">BUY • SELL • RENT</p>
+                </div>
+            </div>
+
+            <div class="hidden xl:flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/10">
+                <button onclick="setSearchType('showroom')" id="nav-showroom"
+                    class="px-5 py-2 rounded-full text-sm font-medium transition text-emerald-400 bg-white/10">New
+                    Cars</button>
+                <button onclick="setSearchType('used')" id="nav-used"
+                    class="px-5 py-2 rounded-full text-sm font-medium transition text-gray-400 hover:text-white">Used
+                    Vehicles</button>
+                <button onclick="setSearchType('rental')" id="nav-rental"
+                    class="px-5 py-2 rounded-full text-sm font-medium transition text-gray-400 hover:text-white">Rent</button>
+                <button onclick="setSearchType('service_center')" id="nav-service_center"
+                    class="px-5 py-2 rounded-full text-sm font-medium transition text-gray-400 hover:text-white">Service
+                    Centers</button>
+                <button onclick="setSearchType('mechanic')" id="nav-mechanic"
+                    class="px-5 py-2 rounded-full text-sm font-medium transition text-gray-400 hover:text-white">Mechanics</button>
+            </div>
+
+            <div class="flex items-center gap-4">
+
+                <!-- NEW DEMO FEATURE BUTTONS -->
+                <div class="flex items-center gap-2 mr-2 border-r border-white/10 pr-4">
+                    <!-- Premium Theme Toggle Pill -->
+                    <div class="relative" title="Switch Theme">
+                        <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                            <!-- Stars (visible in dark) -->
+                            <div class="theme-toggle-stars">
+                                <span></span><span style="width:3px;height:3px"></span><span></span>
+                            </div>
+                            <!-- Sun rays (visible in light) -->
+                            <div class="theme-toggle-sun">☀</div>
+                            <!-- Knob -->
+                            <div class="theme-toggle-knob">
+                                <i class="fa-solid fa-moon theme-icon"></i>
+                            </div>
+                        </button>
+                    </div>
+                    <button onclick="openChat()"
+                        class="text-xs bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-white border border-emerald-500/30 px-3 py-1.5 rounded-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-robot"></i> AI Chat
+                    </button>
+                    <button onclick="openPaymentDemo()"
+                        class="text-xs bg-blue-500/10 hover:bg-blue-500 text-blue-400 hover:text-white border border-blue-500/30 px-3 py-1.5 rounded-lg transition flex items-center gap-2">
+                        <i class="fa-regular fa-credit-card"></i> Payment Demo
+                    </button>
+                </div>
+
+                <!-- Sell Dropdown -->
+                <div class="relative group">
+                    <button
+                        class="bg-amber-500 hover:bg-amber-600 text-black px-5 py-2 rounded-full text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-2 transition">
+                        <span>Sell Vehicle</span>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </button>
+                    <div
+                        class="dropdown-menu absolute right-0 mt-2 w-48 bg-[#1e293b] border border-white/10 rounded-xl shadow-xl overflow-hidden z-50">
+                        <button onclick="openSellModal('car')"
+                            class="w-full text-left px-4 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2 transition">
+                            <i class="fa-solid fa-car text-emerald-400"></i> Sell Car
+                        </button>
+                        <button onclick="openSellModal('bike')"
+                            class="w-full text-left px-4 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2 transition border-t border-white/5">
+                            <i class="fa-solid fa-motorcycle text-amber-400"></i> Sell Bike
+                        </button>
+                    </div>
+                </div>
+
+                <div id="user-auth-buttons" class="flex items-center gap-3">
+                    <button onclick="openAuthModal('login')"
+                        class="text-sm font-bold text-white hover:text-emerald-400 transition">Login</button>
+                    <button onclick="openAuthModal('signup')"
+                        class="text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-full transition shadow-lg shadow-emerald-500/20">Sign
+                        Up</button>
+                </div>
+                <div id="user-profile-display" class="hidden items-center gap-3">
+                    <button onclick="openBookingsModal()"
+                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition text-gray-400"
+                        title="My Bookings">
+                        <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                    </button>
+                    <div class="text-right leading-tight cursor-pointer hover:opacity-80 transition"
+                        onclick="document.getElementById('profile-modal').classList.remove('hidden')">
+                        <span class="block text-xs text-gray-400">Hello,</span>
+                        <div class="flex flex-col items-end">
+                            <span class="block text-sm font-bold text-emerald-400" id="display-username">User</span>
+                            <span class="block text-[10px] text-gray-500" id="display-email"></span>
+                        </div>
+                    </div>
+                    <button onclick="handleUserLogout()" class="text-gray-500 hover:text-red-400 ml-1"><i
+                            class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SOS Button -->
+    <div class="floating-sos" onclick="triggerSOS()" title="Emergency Help">
+        <i class="fa-solid fa-tower-broadcast"></i>
+    </div>
+
+    <!-- CHATBOT INTERFACE -->
+    <div id="chatbot-container" class="fixed bottom-28 right-8 z-[900]">
+        <!-- Chat Window -->
+        <div id="chat-window"
+            class="hidden flex-col bg-[#0f172a] border border-emerald-500/30 w-80 h-[450px] rounded-2xl shadow-2xl overflow-hidden chat-slide-up origin-bottom-right mb-4">
+            <!-- Header -->
+            <div class="bg-emerald-600 p-4 flex justify-between items-center shadow-lg">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center text-white"><i
+                            class="fa-solid fa-robot"></i></div>
+                    <div>
+                        <h3 class="font-bold text-white text-sm leading-tight">CarTrade Assistant</h3>
+                        <p class="text-[10px] text-emerald-100 flex items-center gap-1"><span
+                                class="w-1.5 h-1.5 bg-green-300 rounded-full"></span> Online (Gemini AI)</p>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-white hover:text-emerald-200 transition"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#1e293b]">
+                <div class="flex justify-start">
+                    <div
+                        class="bg-white/10 text-gray-200 p-3 rounded-2xl rounded-tl-none text-xs max-w-[85%] border border-white/5">
+                        Hello! 👋 I'm powered by Google Gemini. Ask me about buying cars, finding mechanics, or renting
+                        vehicles!
+                    </div>
+                </div>
+                <!-- Quick Suggestions -->
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="sendQuickMessage('Show me new cars')"
+                        class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full hover:bg-emerald-500/20 transition">New
+                        Cars</button>
+                    <button onclick="sendQuickMessage('Find service center')"
+                        class="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1.5 rounded-full hover:bg-blue-500/20 transition">Service
+                        Center</button>
+                    <button onclick="sendQuickMessage('Help me rent')"
+                        class="text-[10px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-3 py-1.5 rounded-full hover:bg-purple-500/20 transition">Rent
+                        a Car</button>
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="p-3 bg-[#0f172a] border-t border-white/10 flex gap-2 items-center">
+                <input type="text" id="chat-input"
+                    class="w-full bg-[#1e293b] border border-white/10 rounded-full px-4 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition"
+                    placeholder="Type your message..." onkeypress="handleChatKey(event)">
+                <button onclick="sendChatMessage()"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white w-9 h-9 flex items-center justify-center rounded-full transition flex-shrink-0 shadow-lg"><i
+                        class="fa-solid fa-paper-plane text-xs"></i></button>
+            </div>
+        </div>
+
+        <!-- Toggle Button -->
+        <button onclick="toggleChat()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-2xl transition transform hover:scale-110 relative border-2 border-emerald-400/50 float-right">
+            <i class="fa-solid fa-comments"></i>
+            <span class="absolute top-0 right-0 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-[#0f172a]"></span>
+        </button>
+    </div>
+
+    <!-- HERO SECTION -->
+    <header class="relative z-10 pt-12 pb-8 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-extrabold mb-3 tracking-tight">
+                    Find your <span class="text-emerald-400">perfect ride</span>
+                </h1>
+                <p class="text-gray-400 text-lg">New cars, used bikes, and reliable rentals.</p>
+                <button onclick="openChat()"
+                    class="mt-4 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/50 px-5 py-2 rounded-full text-sm font-bold transition flex items-center gap-2 mx-auto">
+                    <i class="fa-solid fa-robot"></i> Ask AI Assistant
+                </button>
+            </div>
+
+            <!-- SEARCH BAR -->
+            <div class="max-w-2xl mx-auto relative z-20">
+                <div class="bg-white p-2 rounded-full shadow-2xl shadow-emerald-500/10 flex items-center">
+                    <div class="pl-6 text-gray-400"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <input type="text" id="global-search" placeholder="Search cars, brands..."
+                        class="hero-input w-full px-4 py-3 text-lg rounded-full" onkeyup="performSearch()">
+                    <button onclick="performSearch()"
+                        class="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-3 rounded-full font-bold transition shadow-lg flex-shrink-0">
+                        Search
+                    </button>
+                </div>
+
+                <!-- Quick Filters -->
+                <div class="flex justify-center gap-3 mt-6 flex-wrap" id="quick-filters">
+                    <button onclick="setSearchType('showroom')" class="search-pill active" id="pill-showroom">New
+                        Cars</button>
+                    <button onclick="setSearchType('used')" class="search-pill" id="pill-used">Used Cars &
+                        Bikes</button>
+                    <button onclick="setSearchType('rental')" class="search-pill" id="pill-rental">Rentals</button>
+                    <button onclick="setSearchType('service_center')" class="search-pill"
+                        id="pill-service_center">Service Centers</button>
+                    <button onclick="setSearchType('mechanic')" class="search-pill"
+                        id="pill-mechanic">Mechanics</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT SECTION (With Sidebar Layout) -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-6 py-8 relative z-10 flex flex-col md:flex-row gap-6">
+
+        <!-- SIDEBAR FILTERS -->
+        <aside id="filter-sidebar" class="w-full md:w-72 hidden flex-shrink-0">
+            <div class="glass-card p-6 sticky top-24">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-white text-lg">Filters</h3>
+                    <button onclick="clearFilters()"
+                        class="text-xs text-emerald-400 hover:text-white bg-emerald-500/10 px-3 py-1.5 rounded transition">Clear
+                        all</button>
+                </div>
+
+                <!-- Price Range -->
+                <div class="mb-8">
+                    <h4 class="text-sm font-bold text-gray-300 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-indian-rupee-sign text-emerald-500"></i>
+                        <span id="filter-title-price">Price Range</span>
+                    </h4>
+                    <div class="px-1">
+                        <input type="range" id="priceRange" min="0" max="5000000" step="100000" value="5000000"
+                            class="w-full mb-2" oninput="applyFilters()">
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>₹0</span>
+                            <span class="text-white font-bold" id="priceLabel">Max: ₹50 Lakh+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Checkboxes -->
+                <div id="budget-section">
+                    <h4 class="text-sm font-bold text-gray-300 mb-3">Popular Budgets</h4>
+                    <div class="space-y-3" id="budget-checkboxes">
+                        <label
+                            class="flex items-center gap-3 cursor-pointer group p-2 hover:bg-white/5 rounded-lg transition">
+                            <input type="radio" name="budget" class="accent-emerald-500 w-4 h-4" value="500000"
+                                onchange="applyFilters()">
+                            <span class="text-sm text-gray-400 group-hover:text-white transition">Under ₹5 Lakh</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-3 cursor-pointer group p-2 hover:bg-white/5 rounded-lg transition">
+                            <input type="radio" name="budget" class="accent-emerald-500 w-4 h-4" value="1000000"
+                                onchange="applyFilters()">
+                            <span class="text-sm text-gray-400 group-hover:text-white transition">Under ₹10 Lakh</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-3 cursor-pointer group p-2 hover:bg-white/5 rounded-lg transition">
+                            <input type="radio" name="budget" class="accent-emerald-500 w-4 h-4" value="2000000"
+                                onchange="applyFilters()">
+                            <span class="text-sm text-gray-400 group-hover:text-white transition">Under ₹20 Lakh</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-3 cursor-pointer group p-2 hover:bg-white/5 rounded-lg transition">
+                            <input type="radio" name="budget" class="accent-emerald-500 w-4 h-4" value="99999999"
+                                checked onchange="applyFilters()">
+                            <span class="text-sm text-gray-400 group-hover:text-white transition">Any Budget</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-grow w-full">
+            <!-- Controls Bar -->
+            <div id="controls-bar" class="mb-6 flex flex-col md:flex-row justify-between items-center gap-4 hidden">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <span id="results-title">Featured Cars</span>
+                    <span
+                        class="text-xs font-normal text-gray-400 bg-white/5 px-2 py-1 rounded-full border border-white/10"
+                        id="results-count">Loading...</span>
+                </h2>
+
+                <div class="relative w-full md:w-auto">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-500"></i>
+                    <input type="text" id="global-search-inline" placeholder="Search cars, brands..."
+                        class="glass-input pl-10 pr-4 py-2 rounded-lg text-sm w-full md:w-64" onkeyup="performSearch()">
+                </div>
+
+                <div id="mech-inputs" class="hidden flex gap-2">
+                    <input type="text" id="mech-location" placeholder="Location..."
+                        class="glass-input px-3 py-2 rounded-lg text-sm w-32">
+                    <button onclick="detectLocation('mech-location', performSearch)"
+                        class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg"><i
+                            class="fa-solid fa-location-crosshairs"></i></button>
+                    <button onclick="performSearch()"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg font-bold text-sm">Find</button>
+                </div>
+            </div>
+
+            <!-- RESULTS GRID -->
+            <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full py-20 text-center">
+                    <div
+                        class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500 mb-2">
+                    </div>
+                    <p class="text-gray-500">Loading...</p>
+                </div>
+            </div>
+
+            <div id="user-map-container"
+                class="hidden mt-10 h-80 bg-slate-800 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+                <div id="user-map" class="w-full h-full"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#0f172a] border-t border-white/5 py-12 px-6 mt-12 relative z-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-10">
+            <div class="text-center md:text-left md:w-1/3">
+                <div class="flex items-center gap-2 mb-4 justify-center md:justify-start">
+                    <div
+                        class="bg-gradient-to-tr from-emerald-500 to-teal-400 text-white p-2 rounded-lg shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-car-on"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-white">CarTrade</h2>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed">&copy; 2024 CarTrade Inc.<br>Connecting you to the best
+                    automotive services, rentals, and sales in one place.</p>
+                <div class="flex gap-4 mt-6 justify-center md:justify-start">
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i
+                            class="fa-brands fa-twitter text-lg"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i
+                            class="fa-brands fa-facebook text-lg"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i
+                            class="fa-brands fa-instagram text-lg"></i></a>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center md:justify-end gap-12 md:w-2/3">
+                <div>
+                    <h3 class="text-white font-bold mb-4">Company</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="about.html" class="hover:text-emerald-400 transition font-medium">About Us</a></li>
+                        <li><a href="support.html?role=user"
+                                class="hover:text-emerald-400 transition font-medium">Support Center</a></li>
+                        <li><a href="privacy.html" class="hover:text-emerald-400 transition font-medium">Privacy
+                                Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-4">Partner Portals</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="seller.html" class="hover:text-emerald-400 transition">Seller Dashboard</a></li>
+                        <li><a href="mechanic.html" class="hover:text-emerald-400 transition">Mechanic Dashboard</a>
+                        </li>
+                        <li><a href="rental.html" class="hover:text-emerald-400 transition">Rental Dashboard</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TABBED USER BOOKINGS MODAL (UPDATED) -->
+    <div id="user-bookings-modal"
+        class="fixed inset-0 z-[150] hidden flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-4xl h-[80vh] flex flex-col relative bg-[#1e293b] border border-white/10">
+            <div class="p-6 border-b border-white/10">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-white">My Activity & Bookings</h2>
+                    <button onclick="closeUserBookingsModal()" class="text-white/60 hover:text-white"><i
+                            class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                <!-- TABS -->
+                <div class="flex space-x-2 overflow-x-auto hide-scrollbar">
+                    <button onclick="switchBookingTab('test_drives')" id="tab-btn-test_drives"
+                        class="modal-tab-btn active">Test Drives</button>
+                    <button onclick="switchBookingTab('rentals')" id="tab-btn-rentals"
+                        class="modal-tab-btn">Rentals</button>
+                    <button onclick="switchBookingTab('service_centers')" id="tab-btn-service_centers"
+                        class="modal-tab-btn">Service Centers</button>
+                    <button onclick="switchBookingTab('mechanics')" id="tab-btn-mechanics"
+                        class="modal-tab-btn">Mechanic Requests</button>
+                    <button onclick="switchBookingTab('my-listings')" id="tab-btn-my-listings" class="modal-tab-btn">My
+                        Listings</button>
+                </div>
+            </div>
+
+            <div class="flex-grow overflow-y-auto p-6 bg-[#0f172a]/50">
+                <!-- Test Drives Tab -->
+                <div id="tab-content-test_drives" class="booking-tab-content active">
+                    <div id="user-test-drive-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Rentals Tab -->
+                <div id="tab-content-rentals" class="booking-tab-content hidden">
+                    <div id="user-rental-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Service Centers Tab (Fixed) -->
+                <div id="tab-content-service_centers" class="booking-tab-content hidden">
+                    <div id="user-service-center-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Mechanics Tab -->
+                <div id="tab-content-mechanics" class="booking-tab-content hidden">
+                    <div id="user-mechanic-list" class="space-y-4"></div>
+                </div>
+
+                <!-- My Listings Tab -->
+                <div id="tab-content-my-listings" class="booking-tab-content hidden">
+                    <div class="flex justify-end mb-4">
+                        <button onclick="openSellModal('car')"
+                            class="bg-amber-500 hover:bg-amber-600 text-black px-4 py-2 rounded-lg font-bold text-sm shadow-lg flex items-center gap-2 transition"><i
+                                class="fa-solid fa-plus"></i> Add New Listing</button>
+                    </div>
+                    <div id="user-listings-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REVIEW MODAL -->
+    <div id="review-modal"
+        class="fixed inset-0 z-[250] hidden flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-md p-8 relative border border-yellow-500/30">
+            <button onclick="document.getElementById('review-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="text-center mb-6">
+                <div
+                    class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-3 text-yellow-400 text-xl">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white">Write a Review</h2>
+                <p class="text-xs text-gray-400 mt-1" id="review-target-name">Service Name</p>
+            </div>
+
+            <form onsubmit="submitReview(event)" class="space-y-4">
+                <input type="hidden" id="rv-target-id">
+                <input type="hidden" id="rv-target-type">
+
+                <div>
+                    <label class="block text-xs text-gray-500 font-bold mb-2">Rating</label>
+                    <div class="flex gap-2 justify-center text-2xl">
+                        <i class="fa-regular fa-star cursor-pointer text-gray-500 hover:text-yellow-400 transition"
+                            onclick="setRating(1)" id="star-1"></i>
+                        <i class="fa-regular fa-star cursor-pointer text-gray-500 hover:text-yellow-400 transition"
+                            onclick="setRating(2)" id="star-2"></i>
+                        <i class="fa-regular fa-star cursor-pointer text-gray-500 hover:text-yellow-400 transition"
+                            onclick="setRating(3)" id="star-3"></i>
+                        <i class="fa-regular fa-star cursor-pointer text-gray-500 hover:text-yellow-400 transition"
+                            onclick="setRating(4)" id="star-4"></i>
+                        <i class="fa-regular fa-star cursor-pointer text-gray-500 hover:text-yellow-400 transition"
+                            onclick="setRating(5)" id="star-5"></i>
+                    </div>
+                    <input type="hidden" id="rv-rating" value="0" required>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-500 font-bold mb-1">Your Name</label>
+                    <input type="text" id="rv-name" class="glass-input w-full p-3 rounded-lg" required>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-500 font-bold mb-1">Comment</label>
+                    <textarea id="rv-comment" rows="3" class="glass-input w-full p-3 rounded-lg"
+                        placeholder="Share your experience..."></textarea>
+                </div>
+
+                <button
+                    class="w-full bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-yellow-500/20 transition mt-2">Submit
+                    Review</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TEST DRIVE MODAL -->
+    <div id="test-drive-modal"
+        class="fixed inset-0 z-[160] hidden flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-md p-8 relative border border-emerald-500/30">
+            <button onclick="document.getElementById('test-drive-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="text-center mb-6">
+                <div
+                    class="w-12 h-12 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-3 text-emerald-400 text-xl">
+                    <i class="fa-solid fa-steering-wheel"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white">Book Test Drive</h2>
+                <p class="text-xs text-gray-400 mt-1" id="td-car-name">Car Name</p>
+            </div>
+
+            <form onsubmit="handleTestDriveSubmit(event)" class="space-y-4">
+                <input type="hidden" id="td-car-id">
+                <input type="hidden" id="td-car-model">
+                <input type="hidden" id="td-showroom">
+
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Your Name</label><input type="text"
+                        id="td-name" class="glass-input w-full p-3 rounded-lg" required></div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Phone</label><input type="tel"
+                        id="td-phone" class="glass-input w-full p-3 rounded-lg"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" required></div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Preferred Date</label><input
+                            type="date" id="td-date" class="glass-input w-full p-3 rounded-lg" required></div>
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Time Slot</label><input type="time"
+                            id="td-time" class="glass-input w-full p-3 rounded-lg" required></div>
+                </div>
+
+                <button
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 transition mt-2">Confirm
+                    Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAYMENT DEMO MODAL -->
+    <div id="payment-modal"
+        class="fixed inset-0 z-[300] hidden flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-md p-8 relative border border-blue-500/30">
+            <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+
+            <!-- Step 1: Payment Details -->
+            <div id="payment-step-1">
+                <div class="text-center mb-6">
+                    <div
+                        class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-3 text-blue-400 text-xl">
+                        <i class="fa-solid fa-credit-card"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Payment Gateway</h2>
+                    <p class="text-xs text-blue-300 mt-1 uppercase tracking-wider">Demo Mode • Secure Transaction</p>
+                </div>
+
+                <div class="bg-white/5 p-4 rounded-xl mb-6 border border-white/10 relative">
+                    <button type="button" onclick="closePaymentModal()"
+                        class="absolute top-2 right-2 text-xs bg-white/10 hover:bg-white/20 px-2 py-1 rounded text-gray-300 transition">
+                        <i class="fa-solid fa-pen mr-1"></i> Edit
+                    </button>
+                    <div class="flex flex-col gap-2 mt-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 text-xs">Service/Product</span>
+                            <span class="text-white font-bold text-sm text-right pr-16" id="pay-item-name">...</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 text-xs">Total Amount</span>
+                            <span class="text-emerald-400 font-bold text-xl" id="pay-amount">₹0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="processPayment(event)" class="space-y-4">
+                    <!-- Payment Method Selector -->
+                    <div>
+                        <label class="block text-xs text-gray-500 font-bold mb-2">Payment Method</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="togglePaymentMethod('card')" id="btn-method-card"
+                                class="bg-blue-600 border border-blue-500 text-white p-2 rounded-lg text-sm font-bold transition flex justify-center items-center gap-2">
+                                <i class="fa-regular fa-credit-card"></i> Card
+                            </button>
+                            <button type="button" onclick="togglePaymentMethod('upi')" id="btn-method-upi"
+                                class="bg-[#1e293b] border border-white/10 text-gray-400 hover:text-white p-2 rounded-lg text-sm transition flex justify-center items-center gap-2">
+                                <i class="fa-brands fa-google-pay text-lg"></i> UPI
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="card-details-fields" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 font-bold mb-1">Card Number (Demo)</label>
+                            <div class="relative">
+                                <i class="fa-brands fa-cc-visa absolute left-3 top-3.5 text-white/50"></i>
+                                <input type="text" value="4242 4242 4242 4242"
+                                    class="glass-input w-full p-3 pl-10 rounded-lg font-mono">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-500 font-bold mb-1">Expiry</label>
+                                <input type="text" value="12/30" class="glass-input w-full p-3 rounded-lg text-center">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 font-bold mb-1">CVV</label>
+                                <input type="password" value="123"
+                                    class="glass-input w-full p-3 rounded-lg text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="upi-details-fields" class="space-y-4 hidden">
+                        <div>
+                            <label class="block text-xs text-gray-500 font-bold mb-1">UPI ID (Demo)</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-at absolute left-3 top-3.5 text-white/50"></i>
+                                <input type="text" value="user@ybl"
+                                    class="glass-input w-full p-3 pl-10 rounded-lg font-mono">
+                            </div>
+                            <p class="text-[10px] text-gray-400 mt-1">Enter any demo UPI ID.</p>
+                        </div>
+                    </div>
+
+                    <div id="zero-cost-msg"
+                        class="hidden text-center text-green-400 text-sm bg-green-500/10 p-3 rounded-lg border border-green-500/20">
+                        <i class="fa-solid fa-gift mr-2"></i> Free Booking / Test Drive
+                    </div>
+
+                    <button id="pay-btn"
+                        class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/20 transition mt-2 flex justify-center items-center gap-2">
+                        <span>Pay Now</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <p class="text-[10px] text-center text-gray-500">This is a simulation. No real money will be
+                        deducted.</p>
+                </form>
+            </div>
+
+            <!-- Step 2: Processing -->
+            <div id="payment-step-2" class="hidden text-center py-10">
+                <div class="payment-loader mb-6"></div>
+                <h3 class="text-xl font-bold text-white mb-2">Processing Payment...</h3>
+                <p class="text-gray-400 text-sm">Please do not close this window.</p>
+            </div>
+
+            <!-- Step 3: Success -->
+            <div id="payment-step-3" class="hidden text-center">
+                <div
+                    class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-3xl shadow-lg shadow-green-500/30">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Payment Successful!</h2>
+                <p class="text-sm text-gray-300 mb-6">Transaction ID: <span id="txn-id"
+                        class="font-mono text-emerald-400">TXN123456789</span></p>
+
+                <div class="bg-white/5 p-4 rounded-xl mb-6 text-left border border-white/10">
+                    <p class="text-xs text-gray-400 mb-1">Receipt sent to:</p>
+                    <p class="text-white font-bold" id="receipt-email">user@example.com</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="downloadReceipt()"
+                        class="bg-gray-700 hover:bg-gray-600 text-white py-2.5 rounded-lg text-sm font-medium transition">
+                        <i class="fa-solid fa-download mr-2"></i> Receipt
+                    </button>
+                    <button onclick="closePaymentModal()"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-lg text-sm font-bold transition">
+                        Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULL PAGE DETAILS MODAL -->
+    <div id="details-modal" class="fixed inset-0 z-[200] hidden bg-[#0f172a] overflow-y-auto fade-in">
+        <div class="min-h-screen flex flex-col lg:flex-row relative">
+            <button onclick="closeDetailsModal()"
+                class="fixed top-4 right-4 z-[210] bg-black/50 hover:bg-red-600 text-white w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center transition backdrop-blur-md border border-white/10 shadow-lg">
+                <i class="fa-solid fa-xmark text-lg lg:text-xl"></i>
+            </button>
+            <div class="w-full lg:w-7/12 h-[40vh] lg:h-screen sticky top-0 bg-gray-900 group">
+                <div id="dt-media-container" class="w-full h-full relative overflow-hidden bg-gray-900">
+                    <!-- Carousel Slides Injected Here -->
+                </div>
+                <div
+                    class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-transparent to-transparent lg:hidden pointer-events-none">
+                </div>
+            </div>
+            <div
+                class="w-full lg:w-5/12 bg-[#0f172a] border-l border-white/5 relative z-10 flex flex-col min-h-screen lg:min-h-0 -mt-6 lg:mt-0 rounded-t-3xl lg:rounded-none shadow-[0_-10px_40px_rgba(0,0,0,0.5)] lg:shadow-none">
+                <div class="p-8 lg:p-12 flex-grow">
+                    <div class="mb-8 relative">
+                        <div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-6 lg:hidden"></div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span id="dt-tag"
+                                class="text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Tag</span>
+                            <span class="text-xs text-gray-500 bg-white/5 px-2 py-1 rounded border border-white/5"><i
+                                    class="fa-solid fa-eye mr-1"></i> Verified Listing</span>
+                        </div>
+                        <h2 id="dt-title" class="text-3xl md:text-5xl font-black text-white leading-tight mb-2">Vehicle
+                            Name</h2>
+                        <p class="text-gray-400 flex items-center gap-2 text-sm lg:text-base">
+                            <i class="fa-solid fa-location-dot text-emerald-500"></i> <span
+                                id="dt-subtitle">Location</span>
+                        </p>
+                    </div>
+
+                    <div
+                        class="mb-8 p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm shadow-inner relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl"></div>
+                        <p class="text-xs text-gray-400 uppercase font-bold mb-1 tracking-wider">Price</p>
+                        <div class="flex items-baseline gap-2 relative z-10">
+                            <h3 id="dt-price" class="text-4xl font-bold text-white">Price</h3>
+                        </div>
+                    </div>
+
+                    <div id="dt-content" class="space-y-8 text-gray-300"></div>
+
+                    <!-- Reviews Section in Details Modal -->
+                    <div class="mt-8 border-t border-white/10 pt-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-bold text-white">Reviews</h4>
+                            <span id="dt-avg-rating" class="text-yellow-400 font-bold text-sm"></span>
+                        </div>
+                        <div id="dt-reviews-list" class="space-y-3 max-h-60 overflow-y-auto pr-2">
+                            <div class="text-gray-500 text-sm italic">Loading reviews...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="p-6 border-t border-white/10 bg-[#0f172a]/95 backdrop-blur-md sticky bottom-0 z-20 shadow-[0_-10px_30px_rgba(0,0,0,0.3)]">
+                    <div id="dt-actions" class="grid grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODALS -->
+    <div id="user-auth-modal"
+        class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-md p-8 relative bg-[#1e293b] border border-white/10">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-white/40 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 id="auth-modal-title" class="text-2xl font-bold text-center mb-6 text-white">Welcome Back</h2>
+            <form id="form-user-login" onsubmit="handleUserLogin(event)" class="space-y-4">
+                <input type="text" id="userLoginContact" placeholder="Mobile / Email"
+                    class="glass-input w-full p-3.5 rounded-xl" required>
+                <input type="password" id="userLoginPass" placeholder="Password"
+                    class="glass-input w-full p-3.5 rounded-xl" required>
+                <button
+                    class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-xl">Login</button>
+                <p class="text-center text-sm text-gray-400 mt-4">New? <a onclick="switchAuthMode('signup')"
+                        class="text-emerald-400 cursor-pointer hover:underline">Create Account</a></p>
+            </form>
+            <form id="form-user-signup" onsubmit="handleUserSignup(event)" class="space-y-4 hidden">
+                <input type="text" id="userRegName" placeholder="Full Name" class="glass-input w-full p-3.5 rounded-xl"
+                    required>
+                <input type="text" id="userRegContact" placeholder="Mobile Number"
+                    class="glass-input w-full p-3.5 rounded-xl" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                    required>
+                <input type="email" id="userRegEmail" placeholder="Email Address"
+                    class="glass-input w-full p-3.5 rounded-xl" required>
+                <input type="password" id="userRegPass" placeholder="Password"
+                    class="glass-input w-full p-3.5 rounded-xl" required>
+                <button class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-xl">Create
+                    Account</button>
+                <p class="text-center text-sm text-gray-400 mt-4">Already have an account? <a
+                        onclick="switchAuthMode('login')"
+                        class="text-emerald-400 cursor-pointer hover:underline">Login</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal"
+        class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-md p-8 relative bg-[#1e293b]">
+            <button onclick="closeBookingModal()" class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-bold mb-1 text-white">Book Vehicle</h2>
+            <p class="text-gray-400 text-sm mb-6" id="bk-vehicle-name">Vehicle Name</p>
+            <form onsubmit="confirmBooking(event)" class="space-y-4">
+                <input type="hidden" id="bk-vehicle-id">
+                <input type="hidden" id="bk-vehicle-model">
+                <input type="hidden" id="bk-agency-name">
+                <input type="hidden" id="bk-rate-val">
+
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Your Name</label><input type="text"
+                        id="bk-name" class="glass-input w-full p-3 rounded-lg" required></div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Phone Number</label><input type="tel"
+                        id="bk-phone" class="glass-input w-full p-3 rounded-lg" required
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Start Date</label><input type="date"
+                        id="bk-date" class="glass-input w-full p-3 rounded-lg" required onchange="calcTotal()"></div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Days</label><input type="number"
+                        id="bk-days" class="glass-input w-full p-3 rounded-lg" min="1" value="1" required
+                        onchange="calcTotal()"></div>
+                <div class="flex justify-between items-center py-2 border-t border-white/10"><span
+                        class="text-gray-400">Total</span><span class="text-xl font-bold text-emerald-400"
+                        id="bk-total">₹0</span></div>
+                <button
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg shadow-lg">Confirm
+                    Booking</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Sell Modal -->
+    <div id="sell-vehicle-modal"
+        class="fixed inset-0 z-[200] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div
+            class="glass-card w-full max-w-lg p-8 relative bg-[#1e293b] border border-amber-500/20 max-h-[90vh] overflow-y-auto">
+            <button onclick="document.getElementById('sell-vehicle-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-white/40 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-bold text-center mb-1 text-white">Sell Your <span
+                    id="sell-type-text">Vehicle</span></h2>
+            <p class="text-center text-sm text-gray-400 mb-6">List your old car or bike for free</p>
+            <form onsubmit="handleSellSubmit(event)" class="space-y-4">
+                <input type="hidden" id="sell-vehicle-id">
+                <input type="hidden" id="sell-vehicle-type">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Make</label><input type="text"
+                            id="sell-make" placeholder="e.g. Honda"
+                            class="glass-input w-full p-3 rounded-lg bg-black/20" required></div>
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Model</label><input type="text"
+                            id="sell-model" placeholder="e.g. Activa 6G"
+                            class="glass-input w-full p-3 rounded-lg bg-black/20" required></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Year</label><input type="number"
+                            id="sell-year" class="glass-input w-full p-3 rounded-lg bg-black/20" required></div>
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Price (₹)</label><input type="number"
+                            id="sell-price" class="glass-input w-full p-3 rounded-lg bg-black/20" required></div>
+                </div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Location</label><input type="text"
+                        id="sell-location" class="glass-input w-full p-3 rounded-lg bg-black/20" required></div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Contact Number</label><input type="tel"
+                        id="sell-contact" class="glass-input w-full p-3 rounded-lg bg-black/20"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" required></div>
+
+                <div>
+                    <label class="block text-xs text-gray-500 font-bold mb-1">Upload Images (Max 5)</label>
+                    <input type="file" id="sell-vehicle-images" multiple accept="image/*"
+                        class="block w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-black hover:file:bg-amber-600 transition">
+                </div>
+                <input type="hidden" id="sell-existing-image">
+
+                <!-- NEW: Insurance and PUC Upload -->
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-gray-300 flex items-center gap-2"><i
+                                class="fa-solid fa-file-shield text-amber-500"></i> Insurance Valid?</label>
+                        <input type="checkbox" id="sell-insurance-check" class="w-4 h-4 accent-amber-500"
+                            onchange="document.getElementById('insurance-upload-div').classList.toggle('hidden')">
+                    </div>
+                    <div id="insurance-upload-div" class="hidden">
+                        <label class="block text-xs text-gray-500 uppercase font-bold mb-1">Upload Policy Doc</label>
+                        <input type="file" id="sell-insurance-file"
+                            class="block w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-black hover:file:bg-amber-600 transition">
+                    </div>
+
+                    <div class="flex items-center justify-between border-t border-white/10 pt-4">
+                        <label class="text-sm font-bold text-gray-300 flex items-center gap-2"><i
+                                class="fa-solid fa-smog text-green-500"></i> PUC Valid?</label>
+                        <input type="checkbox" id="sell-puc-check" class="w-4 h-4 accent-green-500"
+                            onchange="document.getElementById('puc-upload-div').classList.toggle('hidden')">
+                    </div>
+                    <div id="puc-upload-div" class="hidden">
+                        <label class="block text-xs text-gray-500 uppercase font-bold mb-1">Upload PUC
+                            Certificate</label>
+                        <input type="file" id="sell-puc-file"
+                            class="block w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-green-600 file:text-white hover:file:bg-green-700 transition">
+                    </div>
+                </div>
+
+                <div class="pt-2"><button
+                        class="w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3.5 rounded-xl transition shadow-lg shadow-amber-500/20">Submit
+                        Listing</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MECHANIC BOOKING MODAL -->
+    <div id="mechanic-booking-modal"
+        class="fixed inset-0 z-[120] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-md p-8 relative bg-[#1e293b] border border-blue-500/20">
+            <button onclick="closeMechanicBookingModal()"
+                class="absolute top-4 right-4 text-white/40 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-bold mb-1 text-white">Book Appointment</h2>
+            <p class="text-gray-400 text-sm mb-6" id="mb-mechanic-name">Service Center Name</p>
+            <form onsubmit="handleMechanicBooking(event)" class="space-y-4">
+                <input type="hidden" id="mb-mechanic-id">
+                <input type="hidden" id="mb-mechanic-name-hidden">
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Your Name</label><input type="text"
+                        id="mb-user-name" class="glass-input w-full p-3 rounded-lg" required></div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Your Phone Number</label><input
+                        type="tel" id="mb-user-phone" class="glass-input w-full p-3 rounded-lg" required
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Date</label><input type="date"
+                            id="mb-date" class="glass-input w-full p-3 rounded-lg" required></div>
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Time</label><input type="time"
+                            id="mb-time" class="glass-input w-full p-3 rounded-lg" required></div>
+                </div>
+                <button
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg mt-2">Request
+                    Appointment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW: SERVICE CENTER BOOKING MODAL -->
+    <div id="service-center-booking-modal"
+        class="fixed inset-0 z-[120] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-lg p-8 relative bg-[#1e293b] border border-blue-500/20">
+            <button onclick="closeServiceBookingModal()"
+                class="absolute top-4 right-4 text-white/40 hover:text-white"><i
+                    class="fa-solid fa-xmark text-xl"></i></button>
+            <h2 class="text-2xl font-bold mb-1 text-white">Book Service</h2>
+            <p class="text-gray-400 text-sm mb-6" id="sb-center-name">Center Name</p>
+            <form onsubmit="handleServiceBookingSubmit(event)" class="space-y-4">
+                <input type="hidden" id="sb-center-id">
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Name</label><input type="text"
+                            id="sb-user-name" class="glass-input w-full p-3 rounded-lg" required></div>
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Phone</label><input type="tel"
+                            id="sb-user-phone" class="glass-input w-full p-3 rounded-lg" required
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                </div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Email</label><input type="email"
+                        id="sb-user-email" class="glass-input w-full p-3 rounded-lg" required></div>
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Vehicle Model</label><input type="text"
+                        id="sb-vehicle-model" class="glass-input w-full p-3 rounded-lg" required
+                        placeholder="e.g. Honda City 2022"></div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Date</label><input type="date"
+                            id="sb-date" class="glass-input w-full p-3 rounded-lg" required></div>
+                    <div><label class="block text-xs text-gray-500 font-bold mb-1">Time</label><input type="time"
+                            id="sb-time" class="glass-input w-full p-3 rounded-lg" required></div>
+                </div>
+
+                <div><label class="block text-xs text-gray-500 font-bold mb-1">Issue Description</label><textarea
+                        id="sb-issue" rows="2" class="glass-input w-full p-3 rounded-lg"
+                        placeholder="Describe the problem..."></textarea></div>
+
+                <div class="flex items-center gap-3 mt-2">
+                    <input type="checkbox" id="sb-pickup" class="w-4 h-4 accent-blue-500"
+                        onchange="document.getElementById('sb-pickup-addr-div').classList.toggle('hidden')">
+                    <label for="sb-pickup" class="text-sm text-gray-300">Request Pickup & Drop?</label>
+                </div>
+                <div id="sb-pickup-addr-div" class="hidden mt-2 flex gap-2">
+                    <input type="text" id="sb-pickup-address" placeholder="Pickup Address"
+                        class="glass-input w-full p-3 rounded-lg">
+                    <button type="button" onclick="detectLocation('sb-pickup-address')"
+                        class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg transition"
+                        title="Use My Location">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                    </button>
+                </div>
+
+                <button
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg mt-2">Confirm
+                    Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:5500/api";
+        let currentService = 'showroom';
+        let currentData = [];
+        let filteredData = [];
+        let myListingsData = []; // Store user listings globally
+        let userMap = null;
+        let carouselInterval;
+        let currentSlide = 0;
+
+        // --- CHATBOT LOGIC (FIXED) ---
+        function openChat() {
+            const w = document.getElementById('chat-window');
+            if (w.classList.contains('hidden')) {
+                toggleChat();
+            } else {
+                document.getElementById('chat-input').focus();
+            }
+        }
+
+        function toggleChat() {
+            const window = document.getElementById('chat-window');
+            window.classList.toggle('hidden');
+            window.classList.toggle('flex');
+            if (!window.classList.contains('hidden')) {
+                window.classList.remove('chat-slide-up');
+                void window.offsetWidth; // trigger reflow
+                window.classList.add('chat-slide-up');
+                document.getElementById('chat-input').focus();
+            }
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        function sendQuickMessage(msg) {
+            document.getElementById('chat-input').value = msg;
+            sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addChatMessage('user', message);
+            input.value = '';
+
+            // Add Loading Indicator
+            const loadingId = 'loading-' + Date.now();
+            const history = document.getElementById('chat-messages');
+            const loadingHtml = `
+                <div id="${loadingId}" class="flex justify-start">
+                    <div class="bg-white/10 text-gray-200 p-3 rounded-2xl rounded-tl-none text-xs max-w-[85%] border border-white/5 shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-circle-notch fa-spin text-emerald-400"></i> Thinking...
+                    </div>
+                </div>`;
+            history.insertAdjacentHTML('beforeend', loadingHtml);
+            history.scrollTop = history.scrollHeight;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                if (document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+                addChatMessage('bot', data.reply);
+
+            } catch (error) {
+                if (document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+                addChatMessage('bot', "Connection error. Please check your internet or try again later.");
+            }
+        }
+
+        function addChatMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = sender === 'user'
+                ? 'bg-emerald-600 text-white p-3 rounded-2xl rounded-tr-none text-xs max-w-[85%] shadow-md'
+                : 'bg-white/10 text-gray-200 p-3 rounded-2xl rounded-tl-none text-xs max-w-[85%] border border-white/5 shadow-sm';
+            bubble.innerText = text;
+
+            div.appendChild(bubble);
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // (Payment functions moved to unified block below)
+
+        // --- REVIEW SYSTEM ---
+        function setRating(val) {
+            document.getElementById('rv-rating').value = val;
+            for (let i = 1; i <= 5; i++) {
+                const star = document.getElementById(`star-${i}`);
+                if (i <= val) {
+                    star.className = "fa-solid fa-star cursor-pointer text-yellow-400 transition transform scale-110";
+                } else {
+                    star.className = "fa-regular fa-star cursor-pointer text-gray-500 hover:text-yellow-400 transition";
+                }
+            }
+        }
+
+        function openReviewModal(type, id, name) {
+            const uid = localStorage.getItem('general_user_id');
+            if (!uid) { alert("Please login to write a review."); openAuthModal('login'); return; }
+            document.getElementById('review-modal').classList.remove('hidden');
+            document.getElementById('rv-target-id').value = id;
+            document.getElementById('rv-target-type').value = type;
+            document.getElementById('review-target-name').innerText = name;
+            document.getElementById('rv-name').value = localStorage.getItem('general_username') || '';
+            document.getElementById('rv-rating').value = 0;
+            document.getElementById('rv-comment').value = '';
+            setRating(0);
+        }
+
+        async function submitReview(e) {
+            e.preventDefault();
+            const rating = document.getElementById('rv-rating').value;
+            if (rating == 0) { alert("Please select a star rating."); return; }
+
+            const data = {
+                user_name: document.getElementById('rv-name').value,
+                rating: parseInt(rating),
+                comment: document.getElementById('rv-comment').value,
+                ref_id: document.getElementById('rv-target-id').value,
+                type: document.getElementById('rv-target-type').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/reviews`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+
+                if (res.ok) {
+                    alert("Review submitted successfully!");
+                    document.getElementById('review-modal').classList.add('hidden');
+                    const targetId = document.getElementById('rv-target-id').value;
+                    const targetType = document.getElementById('rv-target-type').value;
+                    fetchAndDisplayReviews(targetId, targetType);
+                } else {
+                    alert("Failed to submit review: " + (result.error || "Unknown Error"));
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Server connection error.");
+            }
+        }
+
+        async function fetchAndDisplayReviews(id, type) {
+            const list = document.getElementById('dt-reviews-list');
+            const avgDisplay = document.getElementById('dt-avg-rating');
+            list.innerHTML = '<div class="text-gray-500 text-xs italic">Loading...</div>';
+
+            try {
+                let url = `${API_BASE_URL}/reviews?ref_id=${id}&type=${type}`;
+                if (type === 'mechanic' || type === 'service_center') {
+                    url = `${API_BASE_URL}/reviews?mechanic_id=${id}`;
+                }
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.average_rating) {
+                    avgDisplay.innerHTML = `<i class="fa-solid fa-star mr-1"></i> ${data.average_rating} / 5`;
+                } else {
+                    avgDisplay.innerText = '';
+                }
+
+                if (data.reviews && data.reviews.length > 0) {
+                    list.innerHTML = data.reviews.map(r => `
+                        <div class="bg-white/5 p-3 rounded-lg border border-white/5">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-white text-sm">${r.user_name}</span>
+                                <span class="text-yellow-400 text-xs">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                            </div>
+                            <p class="text-gray-300 text-xs leading-relaxed">${r.comment}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    list.innerHTML = '<div class="text-gray-500 text-xs italic">No reviews yet. Be the first!</div>';
+                }
+            } catch (e) {
+                list.innerHTML = '<div class="text-red-400 text-xs">Failed to load reviews.</div>';
+            }
+        }
+
+        // --- CAROUSEL & MODAL LOGIC ---
+        function setupCarousel(images) {
+            const container = document.getElementById('dt-media-container');
+            stopCarousel();
+            currentSlide = 0;
+
+            if (!images || images.length === 0) {
+                container.innerHTML = `<img src="https://via.placeholder.com/800" class="w-full h-full object-cover">`;
+                return;
+            }
+
+            if (images.length === 1) {
+                container.innerHTML = `<img src="${images[0]}" class="w-full h-full object-cover">`;
+                return;
+            }
+
+            let slidesHtml = images.map((img, i) => `
+                <div class="carousel-item absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out ${i === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0'}" data-index="${i}">
+                    <img src="${img}" class="w-full h-full object-cover">
+                </div>
+            `).join('');
+
+            const controlsHtml = `
+                <button onclick="moveSlide(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/80 text-white w-12 h-12 flex items-center justify-center rounded-full z-20 transition backdrop-blur-md border border-white/10 pointer-events-auto shadow-lg group"><i class="fa-solid fa-chevron-left group-hover:-translate-x-0.5 transition"></i></button>
+                <button onclick="moveSlide(1)" class="absolute right-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/80 text-white w-12 h-12 flex items-center justify-center rounded-full z-20 transition backdrop-blur-md border border-white/10 pointer-events-auto shadow-lg group"><i class="fa-solid fa-chevron-right group-hover:translate-x-0.5 transition"></i></button>
+            `;
+
+            container.innerHTML = slidesHtml + controlsHtml;
+            carouselInterval = setInterval(() => moveSlide(1), 3000);
+        }
+
+        function moveSlide(step) {
+            const slides = document.querySelectorAll('.carousel-item');
+            if (!slides.length || slides.length < 2) return;
+            slides[currentSlide].classList.remove('opacity-100', 'z-10');
+            slides[currentSlide].classList.add('opacity-0', 'z-0');
+            currentSlide = (currentSlide + step + slides.length) % slides.length;
+            slides[currentSlide].classList.remove('opacity-0', 'z-0');
+            slides[currentSlide].classList.add('opacity-100', 'z-10');
+        }
+
+        function stopCarousel() { if (carouselInterval) clearInterval(carouselInterval); }
+        function closeDetailsModal() { stopCarousel(); document.getElementById('details-modal').classList.add('hidden'); }
+
+        function openNavigation(lat, lng, address) {
+            let url = '';
+            if (lat && lng && !isNaN(parseFloat(lat)) && !isNaN(parseFloat(lng))) {
+                url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+            } else {
+                url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || "Car Service")}`;
+            }
+            window.open(url, '_blank');
+        }
+
+        function openTestDriveModal(index) {
+            const uid = localStorage.getItem('general_user_id');
+            if (!uid) { alert("Please login to book a test drive."); openAuthModal('login'); return; }
+
+            const item = (filteredData.length > 0 && currentService === 'showroom') ? filteredData[index] : currentData[index];
+            if (!item) return;
+
+            closeDetailsModal();
+            document.getElementById('test-drive-modal').classList.remove('hidden');
+            const carName = `${item.make} ${item.model}`;
+            document.getElementById('td-car-name').innerText = carName;
+            document.getElementById('td-car-id').value = item.id;
+            document.getElementById('td-car-model').value = carName;
+            document.getElementById('td-showroom').value = item.showroom_name;
+            document.getElementById('td-name').value = localStorage.getItem('general_username') || '';
+            document.getElementById('td-phone').value = '';
+            document.getElementById('td-date').value = '';
+            document.getElementById('td-time').value = '';
+        }
+
+        async function handleTestDriveSubmit(e) {
+            e.preventDefault();
+            const data = {
+                user_id: localStorage.getItem('general_user_id'),
+                car_id: document.getElementById('td-car-id').value,
+                car_model: document.getElementById('td-car-model').value,
+                showroom_name: document.getElementById('td-showroom').value,
+                user_name: document.getElementById('td-name').value,
+                user_phone: document.getElementById('td-phone').value,
+                preferred_date: document.getElementById('td-date').value,
+                preferred_time: document.getElementById('td-time').value
+            };
+            // Close form modal, then open payment (₹0 – free test drive)
+            document.getElementById('test-drive-modal').classList.add('hidden');
+            openPaymentModal(0, 'Test Drive – ' + data.car_model, async (txnId) => {
+                data.txn_id = txnId;
+                data.amount = 0;
+                try {
+                    const res = await fetch(`${API_BASE_URL}/book-test-drive`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+                    });
+                    if (!res.ok) { 
+                        const err = await res.json(); 
+                        alert('Booking Error: ' + (err.error || 'Unknown')); 
+                        return false;
+                    } else {
+                        closePaymentModal();
+                        alert('Test drive requested successfully!');
+                        openBookingsModal('test_drives');
+                        return true;
+                    }
+                } catch (ex) { console.error(ex); alert('Server Connection Error'); return false; }
+            });
+        }
+
+        function fillDetailsModal(data) {
+            document.getElementById('dt-title').innerText = data.title;
+            document.getElementById('dt-subtitle').innerText = data.subtitle;
+            document.getElementById('dt-price').innerHTML = data.price;
+
+            const tagEl = document.getElementById('dt-tag');
+            tagEl.innerText = data.tag;
+            tagEl.className = `text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider bg-${data.color}-500/20 text-${data.color}-400 border border-${data.color}-500/50`;
+
+            document.getElementById('dt-content').innerHTML = data.content;
+            document.getElementById('dt-actions').innerHTML = data.actions;
+            setupCarousel(data.images);
+            document.getElementById('details-modal').classList.remove('hidden');
+        }
+
+        function openFullDetails(type, index) {
+            const item = (filteredData.length > 0 && currentService === type) ? filteredData[index] : currentData[index];
+            if (!item) return;
+
+            let imgs = [];
+            try {
+                const rawImg = item.image || item.store_image;
+                if (rawImg && rawImg.startsWith('[')) imgs = JSON.parse(rawImg);
+                else if (rawImg) imgs = [rawImg];
+                else imgs = ['https://via.placeholder.com/800'];
+            } catch { imgs = ['https://via.placeholder.com/800']; }
+
+            let title, subtitle, price, tag, color, content, actions;
+            const lat = item.latitude;
+            const lng = item.longitude;
+            const address = item.address || item.city || "";
+
+            fetchAndDisplayReviews(item.id, type);
+
+            const navButton = `<button onclick="openNavigation('${lat}', '${lng}', '${address.replace(/'/g, "\\'")}')" class="bg-white/10 hover:bg-blue-600 hover:text-white text-gray-300 px-6 py-3 rounded-xl font-bold border border-white/10 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</button>`;
+
+            let refId = item.id;
+            let reviewTypeName = type;
+            let itemName = item.shop_name || item.model || item.showroom_name || "Service";
+
+            if (type === 'showroom') {
+                itemName = `${item.make} ${item.model}`;
+                if (item.showroom_id) refId = item.showroom_id;
+            } else if (type === 'used') {
+                itemName = `${item.make} ${item.model}`;
+            }
+
+            const safeItemName = itemName.replace(/'/g, "\\'");
+            const reviewButton = `<button onclick="openReviewModal('${reviewTypeName}', '${refId}', '${safeItemName}')" class="bg-white/10 hover:bg-yellow-500 hover:text-black text-gray-300 px-6 py-3 rounded-xl font-bold border border-white/10 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-star"></i> Write Review</button>`;
+
+            if (type === 'showroom') {
+                title = `${item.make} ${item.model}`;
+                subtitle = `${item.showroom_name}, ${item.city}`;
+                price = `₹${(item.price / 100000).toFixed(2)} Lakh`;
+                tag = 'New Car'; color = 'emerald';
+                content = `
+                    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+                        <h4 class="text-sm font-bold text-gray-400 uppercase mb-4 border-b border-white/10 pb-2">Showroom Details</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-400"><i class="fa-solid fa-store"></i></div> <span class="text-white font-bold">${item.showroom_name}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-400"><i class="fa-solid fa-phone"></i></div> <span class="text-white">${item.seller_contact || 'N/A'}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-400"><i class="fa-solid fa-envelope"></i></div> <span class="text-white">${item.email || 'Email not available'}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-400"><i class="fa-solid fa-clock"></i></div> <span class="text-white">${item.opening_time || '09:00'} - ${item.closing_time || '20:00'}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-400"><i class="fa-solid fa-map-pin"></i></div> <span class="text-white">${item.address || item.city}</span></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 text-sm mb-6 bg-white/5 p-4 rounded-xl">
+                         <div><span class="block text-gray-500 text-xs">Transmission</span><span class="text-white font-bold">${item.transmission}</span></div>
+                         <div><span class="block text-gray-500 text-xs">Fuel Type</span><span class="text-white font-bold">${item.fuel_type}</span></div>
+                         <div><span class="block text-gray-500 text-xs">Year</span><span class="text-white font-bold">${item.year}</span></div>
+                         <div><span class="block text-gray-500 text-xs">Ownership</span><span class="text-white font-bold">${item.ownership}st Owner</span></div>
+                    </div>
+                    <div><h4 class="text-sm font-bold text-gray-400 uppercase mb-2">Description</h4><p class="text-sm text-gray-300 leading-relaxed">${item.description || ''}</p></div>`;
+                actions = `${navButton} ${reviewButton}
+                            <button onclick="openTestDriveModal(${index})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg flex items-center justify-center gap-2">Book Test Drive</button>`;
+
+            } else if (type === 'rental') {
+                title = item.model;
+                subtitle = `${item.agency_name}, ${item.city}`;
+                price = `₹${item.rate_per_day} <span class="text-base font-normal text-gray-400">/ day</span>`;
+                tag = 'Rental'; color = 'purple';
+                content = `
+                    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+                        <h4 class="text-sm font-bold text-gray-400 uppercase mb-4 border-b border-white/10 pb-2">Agency Info</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-purple-400"><i class="fa-solid fa-building"></i></div> <span class="text-white font-bold">${item.agency_name}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-purple-400"><i class="fa-solid fa-clock"></i></div> <span class="text-white">${item.opening_time || '09:00'} - ${item.closing_time || '20:00'}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-purple-400"><i class="fa-solid fa-map-pin"></i></div> <span class="text-white">${item.address || item.city}</span></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4 text-sm mb-6 bg-white/5 p-4 rounded-xl">
+                         <div class="text-center"><i class="fa-solid fa-gas-pump text-purple-400 mb-1"></i><div class="text-white font-bold">${item.fuel_type}</div></div>
+                         <div class="text-center"><i class="fa-solid fa-gears text-purple-400 mb-1"></i><div class="text-white font-bold">${item.transmission}</div></div>
+                         <div class="text-center"><i class="fa-solid fa-chair text-purple-400 mb-1"></i><div class="text-white font-bold">${item.seats} Seats</div></div>
+                    </div>`;
+                actions = `${navButton} ${reviewButton}
+                            <button onclick="initiateRentalBooking(${index})" class="bg-purple-600 hover:bg-purple-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg">Book Now</button>`;
+
+            } else if (type === 'service_center') {
+                title = item.name;
+                subtitle = `${item.city}`;
+                price = `Verified`;
+                tag = 'Service Center'; color = 'blue';
+                content = `
+                    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+                        <h4 class="text-sm font-bold text-gray-400 uppercase mb-4 border-b border-white/10 pb-2">Service Center Details</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-blue-400"><i class="fa-solid fa-wrench"></i></div> <span class="text-white font-bold">${item.name}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-blue-400"><i class="fa-solid fa-store"></i></div> <span class="text-white font-bold">${item.showroom_name}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-blue-400"><i class="fa-solid fa-phone"></i></div> <span class="text-white font-bold">${item.contact}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-blue-400"><i class="fa-solid fa-clock"></i></div> <span class="text-white">${item.opening_time || '09:00'} - ${item.closing_time || '20:00'}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-blue-400"><i class="fa-solid fa-map-pin"></i></div> <span class="text-white">${item.address || item.city}</span></div>
+                        </div>
+                    </div>
+                    <div>
+                         <h4 class="text-sm font-bold text-gray-400 uppercase mb-2">Services</h4>
+                         <p class="text-sm leading-relaxed text-gray-300 bg-white/5 p-4 rounded-xl border border-white/5">Official Service Center. All types of repairs and maintenance available.</p>
+                    </div>`;
+                actions = `${navButton} ${reviewButton}
+                            <button onclick="openServiceBookingModal(${index})" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg">Book Service</button>`;
+
+            } else if (type === 'mechanic') {
+                title = item.shop_name;
+                subtitle = `${item.city}`;
+                price = `${item.rating || 'New'} ⭐`;
+                tag = 'Mechanic'; color = 'orange';
+                content = `
+                    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+                        <h4 class="text-sm font-bold text-gray-400 uppercase mb-4 border-b border-white/10 pb-2">Mechanic Details</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-orange-400"><i class="fa-solid fa-wrench"></i></div> <span class="text-white font-bold">${item.shop_name}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-orange-400"><i class="fa-solid fa-clock"></i></div> <span class="text-white">${item.opening_time || '09:00'} - ${item.closing_time || '20:00'}</span></div>
+                            <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-orange-400"><i class="fa-solid fa-map-pin"></i></div> <span class="text-white">${item.address || item.city}</span></div>
+                        </div>
+                    </div>
+                    <div>
+                         <h4 class="text-sm font-bold text-gray-400 uppercase mb-2">Services Offered</h4>
+                         <p class="text-sm leading-relaxed text-gray-300 bg-white/5 p-4 rounded-xl border border-white/5">${item.certification || 'General Repairs'}</p>
+                    </div>`;
+                actions = `${navButton} ${reviewButton}
+                            <button onclick="openMechanicBookingModal(${index})" class="bg-orange-600 hover:bg-orange-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg">Book Appointment</button>`;
+
+            } else if (type === 'used') {
+                title = `${item.make} ${item.model}`;
+                subtitle = `${item.location}`;
+                price = `₹${item.price}`;
+                tag = 'Used Car'; color = 'amber';
+                content = `
+                    <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6">
+                        <h4 class="text-sm font-bold text-gray-400 uppercase mb-4 border-b border-white/10 pb-2">Vehicle Details</h4>
+                        <div class="grid grid-cols-2 gap-y-4 gap-x-6 text-sm">
+                             <div><span class="block text-xs text-gray-500">Year</span><span class="text-white font-bold">${item.year}</span></div>
+                             <div><span class="block text-xs text-gray-500">Type</span><span class="text-white font-bold">${item.type}</span></div>
+                             <div><span class="block text-xs text-gray-500">Location</span><span class="text-white font-bold">${item.location}</span></div>
+                        </div>
+                    </div>`;
+                actions = `<button onclick="closeDetailsModal()" class="px-6 py-3 rounded-xl font-bold text-gray-400 hover:text-white transition">Close</button>
+                            <a href="tel:${item.contact}" class="bg-amber-500 hover:bg-amber-600 text-black px-6 py-3 rounded-xl font-bold shadow-lg text-center flex items-center justify-center gap-2 transition transform hover:-translate-y-1"><i class="fa-solid fa-phone"></i> Contact Owner</a>`;
+            }
+
+            fillDetailsModal({ title, subtitle, price, images: imgs, tag, color, content, actions });
+        }
+
+        // --- SPECIFIC OPENERS (Used by Grid) ---
+        function openShowroomDetails(index) { openFullDetails('showroom', index); }
+        function openMechanicDetails(index) { openFullDetails('mechanic', index); }
+        function openRentalDetails(index) { openFullDetails('rental', index); }
+        function openServiceCenterDetails(index) { openFullDetails('service_center', index); }
+
+        // --- SEARCH & FILTER LOGIC ---
+        function setSearchType(type) {
+            currentService = type;
+            document.querySelectorAll('.search-pill').forEach(el => el.classList.remove('active'));
+            if (document.getElementById('pill-' + type)) document.getElementById('pill-' + type).classList.add('active');
+
+            ['showroom', 'used', 'rental', 'service_center', 'mechanic'].forEach(t => {
+                const btn = document.getElementById('nav-' + t);
+                if (!btn) return;
+                if (t === type) {
+                    btn.className = "px-5 py-2 rounded-full text-sm font-medium transition text-emerald-400 bg-white/10";
+                } else {
+                    btn.className = "px-5 py-2 rounded-full text-sm font-medium transition text-gray-400 hover:text-white";
+                }
+            });
+
+            const sidebar = document.getElementById('filter-sidebar');
+            const priceSlider = document.getElementById('priceRange');
+            const budgetRadios = document.getElementById('budget-section');
+            const priceTitle = document.getElementById('filter-title-price');
+
+            if (type === 'service_center' || type === 'mechanic') {
+                sidebar.classList.add('hidden');
+            } else {
+                sidebar.classList.remove('hidden');
+            }
+
+            if (type === 'rental') {
+                priceTitle.innerText = "Max Daily Rate";
+                priceSlider.max = 20000;
+                priceSlider.value = 20000;
+                priceSlider.step = 500;
+                updatePriceLabel(20000);
+                budgetRadios.classList.add('hidden');
+            } else {
+                priceTitle.innerText = "Price Range";
+                priceSlider.max = 5000000;
+                priceSlider.value = 5000000;
+                priceSlider.step = 100000;
+                updatePriceLabel(5000000);
+                budgetRadios.classList.remove('hidden');
+            }
+
+            document.getElementById('controls-bar').classList.remove('hidden');
+            document.getElementById('mech-inputs').classList.toggle('hidden', (type !== 'service_center' && type !== 'mechanic'));
+
+            const titles = {
+                showroom: "New Cars (Showroom)",
+                used: "Used Cars & Bikes",
+                rental: "Cars for Rent",
+                service_center: "Service Centers",
+                mechanic: "Mechanics"
+            };
+            document.getElementById('results-title').innerText = titles[type];
+
+            if (document.querySelector('input[name="budget"][value="99999999"]'))
+                document.querySelector('input[name="budget"][value="99999999"]').checked = true;
+
+            // Hide mechanic map when switching away from mechanic view
+            if (type !== 'mechanic') {
+                const mapContainer = document.getElementById('user-map-container');
+                if (mapContainer) mapContainer.classList.add('hidden');
+                if (typeof mechMapInstance !== 'undefined' && mechMapInstance) {
+                    mechMapInstance.remove(); mechMapInstance = null;
+                }
+            }
+            if (type === 'showroom') fetchNewCars();
+            else if (type === 'used') fetchUserListings();
+            else if (type === 'rental') fetchRentalCars();
+            else if (type === 'service_center') fetchServiceCenters();
+            else if (type === 'mechanic') fetchMechanics();
+        }
+
+        function updatePriceLabel(val) {
+            let label = "";
+            if (currentService === 'rental') {
+                label = val >= 20000 ? "Max: ₹20,000 /day" : `Max: ₹${val} /day`;
+            } else {
+                label = val >= 5000000 ? "Max: ₹50 Lakh+" : `Max: ₹${(val / 100000).toFixed(1)} Lakh`;
+            }
+            document.getElementById('priceLabel').innerText = label;
+        }
+
+        function applyFilters() {
+            if (currentService === 'service_center' || currentService === 'mechanic') return;
+            const maxPrice = parseInt(document.getElementById('priceRange').value);
+            const query = document.getElementById('global-search').value.toLowerCase();
+            const inlineQuery = document.getElementById('global-search-inline').value.toLowerCase();
+            const finalQuery = query || inlineQuery; // Use whichever is active
+
+            let effectiveMax = maxPrice;
+            if (currentService !== 'rental') {
+                const budgetRadios = document.getElementsByName('budget');
+                let selectedBudget = 99999999;
+                for (const radio of budgetRadios) {
+                    if (radio.checked) { selectedBudget = parseInt(radio.value); break; }
+                }
+                effectiveMax = Math.min(maxPrice, selectedBudget);
+            }
+            filteredData = currentData.filter(item => {
+                let itemPrice = 0;
+                if (currentService === 'rental') itemPrice = parseFloat(item.rate_per_day);
+                else itemPrice = parseFloat(item.price);
+                const matchesPrice = itemPrice <= effectiveMax;
+                const txt = JSON.stringify(item).toLowerCase();
+                const matchesSearch = !finalQuery || txt.includes(finalQuery);
+                return matchesPrice && matchesSearch;
+            });
+            renderGrid(filteredData);
+            updatePriceLabel(maxPrice);
+        }
+
+        function clearFilters() {
+            if (currentService === 'rental') {
+                document.getElementById('priceRange').value = 20000;
+                updatePriceLabel(20000);
+            } else {
+                document.getElementById('priceRange').value = 5000000;
+                if (document.querySelector('input[name="budget"][value="99999999"]'))
+                    document.querySelector('input[name="budget"][value="99999999"]').checked = true;
+                updatePriceLabel(5000000);
+            }
+            document.getElementById('global-search').value = '';
+            document.getElementById('global-search-inline').value = '';
+            filteredData = currentData;
+            renderGrid(currentData);
+        }
+
+        async function performSearch() {
+            applyFilters();
+        }
+
+        // --- FETCHERS ---
+        async function fetchNewCars() {
+            const grid = document.getElementById('results-grid');
+            grid.innerHTML = '<div class="col-span-full py-20 text-center"><div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500"></div></div>';
+            try {
+                const res = await fetch(`${API_BASE_URL}/used-cars`);
+                if (!res.ok) throw new Error("API Error");
+                currentData = await res.json();
+                filteredData = currentData;
+                renderGrid(currentData);
+            } catch (e) {
+                grid.innerHTML = '<div class="col-span-full py-20 text-center text-red-500">Failed to load data</div>';
+            }
+        }
+
+        async function fetchUserListings() {
+            const grid = document.getElementById('results-grid');
+            grid.innerHTML = '<div class="col-span-full py-20 text-center"><div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-amber-500"></div></div>';
+            try {
+                const res = await fetch(`${API_BASE_URL}/user-listings`);
+                if (!res.ok) throw new Error("API Error");
+                const data = await res.json();
+                currentData = data;
+                filteredData = currentData;
+                renderGrid(currentData);
+            } catch (e) {
+                grid.innerHTML = '<div class="col-span-full py-20 text-center text-red-500">Failed to load data</div>';
+            }
+        }
+
+        async function fetchRentalCars() {
+            const grid = document.getElementById('results-grid');
+            grid.innerHTML = '<div class="col-span-full py-20 text-center"><div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-purple-500"></div></div>';
+            try {
+                const res = await fetch(`${API_BASE_URL}/rental/vehicles`);
+                if (!res.ok) throw new Error("API Error");
+                currentData = await res.json();
+                filteredData = currentData;
+                renderGrid(currentData);
+            } catch (e) {
+                grid.innerHTML = '<div class="col-span-full py-20 text-center text-red-500">Failed to load data</div>';
+            }
+        }
+
+        async function fetchServiceCenters() {
+            const grid = document.getElementById('results-grid');
+            grid.innerHTML = '<div class="col-span-full py-20 text-center"><div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div></div>';
+            try {
+                const res = await fetch(`${API_BASE_URL}/seller/service_centers`);
+                if (!res.ok) throw new Error("API Error");
+                currentData = await res.json();
+                filteredData = currentData;
+                renderGrid(currentData);
+            } catch (e) {
+                grid.innerHTML = '<div class="col-span-full py-20 text-center text-red-500">Failed to load service centers</div>';
+            }
+        }
+
+        let mechMapInstance = null;
+        async function fetchMechanics() {
+            const grid = document.getElementById('results-grid');
+            grid.innerHTML = '<div class="col-span-full py-20 text-center"><div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-500"></div></div>';
+            try {
+                const res = await fetch(`${API_BASE_URL}/mechanics/search`);
+                if (!res.ok) throw new Error("API Error");
+                currentData = await res.json();
+                filteredData = currentData;
+                renderGrid(currentData);
+                // Show mechanic map
+                const mapContainer = document.getElementById('user-map-container');
+                mapContainer.classList.remove('hidden');
+                if (mechMapInstance) { mechMapInstance.remove(); mechMapInstance = null; }
+                mechMapInstance = L.map('user-map').setView([20.5937, 78.9629], 5);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(mechMapInstance);
+                currentData.forEach(m => {
+                    if (m.latitude && m.longitude) {
+                        L.marker([m.latitude, m.longitude])
+                            .addTo(mechMapInstance)
+                            .bindPopup(`<b>${m.shop_name}</b><br>${m.city}`);
+                    }
+                });
+            } catch (e) {
+                grid.innerHTML = '<div class="col-span-full py-20 text-center text-red-500">Failed to load data</div>';
+            }
+        }
+
+        function renderGrid(data) {
+            const grid = document.getElementById('results-grid');
+            document.getElementById('results-count').innerText = `${data.length} Found`;
+
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-20 text-gray-500">No results found matching filters.</div>';
+                return;
+            }
+
+            grid.innerHTML = data.map((item, index) => {
+                let imgUrl = 'https://via.placeholder.com/400';
+                try {
+                    if (item.image && item.image.startsWith('[')) {
+                        const p = JSON.parse(item.image);
+                        if (Array.isArray(p)) imgUrl = p[0] || imgUrl;
+                    } else if (item.image) {
+                        imgUrl = item.image;
+                    } else if (item.store_image) {
+                        imgUrl = item.store_image;
+                    }
+                } catch { }
+
+                let cardContent = '';
+
+                const baseCard = (content) => `
+                    <div class="glass-card overflow-hidden group fade-in flex flex-col h-full hover:shadow-lg hover:shadow-emerald-500/10 hover:border-emerald-500/30 transition-all duration-300">
+                        ${content}
+                    </div>`;
+
+                if (currentService === 'showroom') {
+                    // NEW CARD LAYOUT
+                    return baseCard(`
+                        <div class="h-56 relative bg-gray-900 overflow-hidden cursor-pointer" onclick="openShowroomDetails(${index})">
+                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-[#0f172a] to-transparent"></div>
+                            <div class="absolute bottom-3 left-4">
+                                <span class="bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] px-2 py-1 rounded uppercase tracking-wider mb-1 inline-block">New Arrival</span>
+                            </div>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col">
+                            <h3 class="text-xl font-bold text-white mb-1">${item.make} ${item.model}</h3>
+                            <p class="text-xs text-gray-400 mb-4 truncate">${item.showroom_name || 'Showroom'}</p>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4 text-xs text-gray-300">
+                                <span class="bg-white/5 px-2 py-1 rounded border border-white/5">${item.fuel_type}</span>
+                                <span class="bg-white/5 px-2 py-1 rounded border border-white/5">${item.transmission}</span>
+                            </div>
+
+                            <div class="mt-auto">
+                                <p class="text-[10px] text-gray-500 uppercase font-bold">Price</p>
+                                <span class="text-2xl font-bold text-emerald-400">₹${(item.price / 100000).toFixed(2)} Lakh</span>
+                                <button onclick="openTestDriveModal(${index})" class="w-full mt-4 border border-emerald-500 text-emerald-500 hover:bg-emerald-500 hover:text-white py-2.5 rounded-lg font-bold text-sm transition">Book Test Drive</button>
+                            </div>
+                        </div>`);
+                }
+                else if (currentService === 'used') {
+                    // UPDATED USED CAR LAYOUT (Matches Showroom Style)
+                    return baseCard(`
+                        <div class="h-56 relative bg-gray-900 overflow-hidden cursor-pointer" onclick="openFullDetails('used', ${index})">
+                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute top-2 right-2 bg-amber-500 text-black text-[10px] font-bold px-2 py-1 rounded shadow-lg">USED</div>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col">
+                            <h3 class="text-xl font-bold text-white mb-1">${item.make} ${item.model}</h3>
+                            <p class="text-xs text-gray-400 mb-4 flex items-center gap-1"><i class="fa-solid fa-location-dot"></i> ${item.location || 'Unknown'}</p>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4 text-xs text-gray-300">
+                                <span class="bg-white/5 px-2 py-1 rounded border border-white/5">${item.year}</span>
+                                <span class="bg-white/5 px-2 py-1 rounded border border-white/5">${item.type}</span>
+                            </div>
+
+                            <div class="mt-auto">
+                                <p class="text-[10px] text-gray-500 uppercase font-bold">Asking Price</p>
+                                <span class="text-2xl font-bold text-amber-400">₹${item.price}</span>
+                                <button onclick="openFullDetails('used', ${index})" class="block w-full mt-4 bg-amber-500 hover:bg-amber-600 text-black py-2.5 rounded-lg font-bold text-sm text-center transition">View Details & Contact</button>
+                            </div>
+                        </div>`);
+                }
+                else if (currentService === 'rental') {
+                    // UPDATED RENTAL LAYOUT (Matches Showroom Style)
+                    return baseCard(`
+                        <div class="h-56 relative bg-gray-900 overflow-hidden cursor-pointer" onclick="openRentalDetails(${index})">
+                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute top-2 right-2">
+                                <span class="bg-purple-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg">RENTAL</span>
+                            </div>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col">
+                            <h3 class="text-xl font-bold text-white mb-1">${item.model}</h3>
+                            <p class="text-xs text-gray-400 mb-4 truncate">${item.agency_name}</p>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4 text-xs text-gray-300">
+                                <span class="bg-white/5 px-2 py-1 rounded border border-white/5"><i class="fa-solid fa-gas-pump mr-1 text-purple-400"></i>${item.fuel_type}</span>
+                                <span class="bg-white/5 px-2 py-1 rounded border border-white/5"><i class="fa-solid fa-gears mr-1 text-purple-400"></i>${item.transmission}</span>
+                                <span class="bg-white/5 px-2 py-1 rounded border border-white/5"><i class="fa-solid fa-chair mr-1 text-purple-400"></i>${item.seats}</span>
+                            </div>
+
+                            <div class="mt-auto flex items-end justify-between mb-4">
+                                <div>
+                                    <p class="text-[10px] text-gray-500 uppercase font-bold">Daily Rate</p>
+                                    <span class="text-2xl font-bold text-purple-400">₹${item.rate_per_day}<span class="text-xs text-gray-400 font-normal">/day</span></span>
+                                </div>
+                            </div>
+                            <button onclick="initiateRentalBooking(${index})" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-2.5 rounded-lg font-bold text-sm transition shadow-lg shadow-purple-600/20">Book Now</button>
+                        </div>`);
+                }
+                else if (currentService === 'service_center') {
+                    // SERVICE CENTER LAYOUT (Blue)
+                    return baseCard(`
+                        <div class="h-48 bg-gray-800 relative overflow-hidden cursor-pointer" onclick="openServiceCenterDetails(${index})">
+                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute top-2 right-2 bg-blue-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg">SERVICE CENTER</div>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col">
+                            <h3 class="text-xl font-bold text-white mb-1">${item.name}</h3>
+                            <p class="text-xs text-blue-400 font-bold mb-1"><i class="fa-solid fa-store"></i> ${item.showroom_name}</p>
+                            <p class="text-xs text-gray-400 mb-3 flex items-center gap-1"><i class="fa-solid fa-map-marker-alt"></i> ${item.city}</p>
+                            
+                            <div class="flex justify-between items-center mb-4 bg-white/5 p-2 rounded-lg border border-white/5">
+                                <span class="text-gray-300 text-xs"><i class="fa-solid fa-clock text-blue-400"></i> ${item.opening_time} - ${item.closing_time}</span>
+                            </div>
+                            
+                            <div class="mt-auto grid grid-cols-1 gap-2">
+                                <button onclick="openServiceBookingModal(${index})" class="bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">Book Service</button>
+                            </div>
+                        </div>`);
+                }
+                else {
+                    // MECHANIC LAYOUT (Orange)
+                    return baseCard(`
+                        <div class="h-48 bg-gray-800 relative overflow-hidden cursor-pointer" onclick="openMechanicDetails(${index})">
+                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute top-2 right-2 bg-orange-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg">MECHANIC</div>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col">
+                            <h3 class="text-xl font-bold text-white mb-1">${item.shop_name}</h3>
+                            <p class="text-xs text-gray-400 mb-3 flex items-center gap-1"><i class="fa-solid fa-map-marker-alt"></i> ${item.city}</p>
+                            
+                            <div class="flex justify-between items-center mb-4 bg-white/5 p-2 rounded-lg border border-white/5">
+                                <span class="text-yellow-400 font-bold flex items-center gap-1"><i class="fa-solid fa-star"></i> ${item.rating || 'New'}</span>
+                                <span class="text-xs text-gray-300">Exp: ${item.experience} Yrs</span>
+                            </div>
+                            
+                            <div class="mt-auto grid grid-cols-1 gap-2">
+                                <button onclick="openMechanicBookingModal(${index})" class="bg-orange-600 hover:bg-orange-500 text-white py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">Book Appointment</button>
+                            </div>
+                        </div>`);
+                }
+            }).join('');
+        }
+
+        // --- UPDATED RENTAL BOOKING FUNCTION ---
+        function initiateRentalBooking(index) {
+            const uid = localStorage.getItem('general_user_id');
+            if (!uid) { alert("Please login to book a vehicle."); openAuthModal('login'); return; }
+
+            const item = (filteredData.length > 0 && currentService === 'rental') ? filteredData[index] : currentData[index];
+            if (!item) return;
+
+            closeDetailsModal();
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.getElementById('bk-vehicle-id').value = item.id;
+            document.getElementById('bk-vehicle-model').value = item.model;
+            document.getElementById('bk-agency-name').value = item.agency_name;
+            document.getElementById('bk-rate-val').value = item.rate_per_day;
+            document.getElementById('bk-vehicle-name').innerText = `${item.model} (₹${item.rate_per_day}/day)`;
+            document.getElementById('bk-days').value = 1;
+            document.getElementById('bk-date').valueAsDate = new Date();
+            document.getElementById('bk-name').value = localStorage.getItem('general_username') || '';
+            document.getElementById('bk-phone').value = '';
+            calcTotal();
+        }
+
+        function closeBookingModal() { document.getElementById('booking-modal').classList.add('hidden'); }
+        function calcTotal() {
+            const days = document.getElementById('bk-days').value || 0;
+            const rate = document.getElementById('bk-rate-val').value || 0;
+            document.getElementById('bk-total').innerText = '₹' + (days * rate);
+        }
+        async function confirmBooking(e) {
+            e.preventDefault();
+            const vehicleModel = document.getElementById('bk-vehicle-model').value;
+            const totalAmount = parseInt(document.getElementById('bk-total').innerText.replace('₹', '').replace(/,/g, '')) || 0;
+            const d = {
+                user_id: localStorage.getItem('general_user_id'),
+                user_name: document.getElementById('bk-name').value,
+                user_phone: document.getElementById('bk-phone').value,
+                vehicle_id: document.getElementById('bk-vehicle-id').value,
+                vehicle_model: vehicleModel,
+                agency_name: document.getElementById('bk-agency-name').value,
+                start_date: document.getElementById('bk-date').value,
+                days: document.getElementById('bk-days').value,
+                total_amount: totalAmount,
+                payment_mode: 'Online'
+            };
+            // Close form, open payment gateway with actual total
+            closeBookingModal();
+            openPaymentModal(totalAmount, 'Car Rental – ' + vehicleModel, async (txnId) => {
+                d.txn_id = txnId;
+                d.amount = totalAmount;
+                try {
+                    const r = await fetch(`${API_BASE_URL}/book-vehicle`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+                    if (!r.ok) { 
+                        const res = await r.json(); 
+                        alert('Booking Error: ' + (res.error || 'Unknown Error')); 
+                        return false;
+                    } else {
+                        // Success! Update UI.
+                        closePaymentModal();
+                        alert('Booking successful! Opening your dashboard.');
+                        openBookingsModal('rentals');
+                        return true;
+                    }
+                } catch (err) { console.error(err); alert('Connection Error.'); return false; }
+            });
+        }
+
+        // --- MECHANIC BOOKING ---
+        function openMechanicBookingModal(index) {
+            const uid = localStorage.getItem('general_user_id'); if (!uid) { alert("Please login."); openAuthModal('login'); return; }
+            const item = (filteredData.length > 0 && currentService === 'mechanic') ? filteredData[index] : currentData[index];
+            if (!item) return;
+
+            closeDetailsModal();
+            document.getElementById('mechanic-booking-modal').classList.remove('hidden');
+            document.getElementById('mb-mechanic-name').innerText = item.shop_name;
+            document.getElementById('mb-mechanic-name-hidden').value = item.shop_name;
+            document.getElementById('mb-mechanic-id').value = item.id;
+
+            document.getElementById('mb-user-name').value = localStorage.getItem('general_username') || '';
+        }
+        function closeMechanicBookingModal() { document.getElementById('mechanic-booking-modal').classList.add('hidden'); }
+        async function handleMechanicBooking(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('general_user_id');
+            const mechName = document.getElementById('mb-mechanic-name-hidden').value;
+            const data = {
+                user_id: uid,
+                mechanic_id: document.getElementById('mb-mechanic-id').value,
+                mechanic_name: mechName,
+                user_name: document.getElementById('mb-user-name').value,
+                user_phone: document.getElementById('mb-user-phone').value,
+                booking_date: document.getElementById('mb-date').value,
+                booking_time: document.getElementById('mb-time').value
+            };
+            // Close form, open payment gateway (demo fee ₹99)
+            closeMechanicBookingModal();
+            openPaymentModal(99, 'Mechanic Appointment – ' + mechName, async (txnId) => {
+                data.txn_id = txnId;
+                data.amount = 99;
+                try {
+                    const res = await fetch(`${API_BASE_URL}/mechanic/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                    const r = await res.json();
+                    if (!res.ok) { 
+                        alert('Booking Error: ' + (r.error || 'Unknown Error')); 
+                        return false;
+                    } else {
+                        closePaymentModal();
+                        alert('Mechanic booked successfully! Opening dashboard.');
+                        openBookingsModal('mechanics');
+                        return true;
+                    }
+                } catch { alert('Connection Error'); return false; }
+            });
+        }
+
+        // --- SERVICE CENTER BOOKING (NEW) ---
+        function openServiceBookingModal(index) {
+            const uid = localStorage.getItem('general_user_id');
+            if (!uid) { alert("Please login."); openAuthModal('login'); return; }
+
+            const item = (filteredData.length > 0 && currentService === 'service_center') ? filteredData[index] : currentData[index];
+            if (!item) return;
+
+            closeDetailsModal();
+            document.getElementById('service-center-booking-modal').classList.remove('hidden');
+            document.getElementById('sb-center-name').innerText = item.name;
+            document.getElementById('sb-center-id').value = item.id;
+            document.getElementById('sb-user-name').value = localStorage.getItem('general_username') || '';
+        }
+
+        function closeServiceBookingModal() { document.getElementById('service-center-booking-modal').classList.add('hidden'); }
+
+        async function handleServiceBookingSubmit(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('general_user_id');
+            const isPickup = document.getElementById('sb-pickup').checked;
+            const centerName = document.getElementById('sb-center-name').innerText;
+
+            const data = {
+                action: 'create',
+                user_id: uid,
+                center_id: document.getElementById('sb-center-id').value,
+                customer_name: document.getElementById('sb-user-name').value,
+                customer_phone: document.getElementById('sb-user-phone').value,
+                customer_email: document.getElementById('sb-user-email').value,
+                vehicle_model: document.getElementById('sb-vehicle-model').value,
+                service_date: document.getElementById('sb-date').value,
+                service_time: document.getElementById('sb-time').value,
+                issue: document.getElementById('sb-issue').value,
+                pickup_drop: isPickup ? 'Yes' : 'No',
+                pickup_address: isPickup ? document.getElementById('sb-pickup-address').value : '',
+                pickup_lat: 0,
+                pickup_lng: 0
+            };
+
+            // Close form, open payment gateway (demo fee ₹99)
+            closeServiceBookingModal();
+            openPaymentModal(99, 'Service Appointment – ' + centerName, async (txnId) => {
+                data.txn_id = txnId;
+                data.amount = 99;
+                try {
+                    const res = await fetch(`${API_BASE_URL}/seller/service_appointments`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    if (!res.ok) { 
+                        alert('Failed to book appointment. Please try again.'); 
+                        return false;
+                    } else {
+                        closePaymentModal();
+                        alert('Service center booked successfully!');
+                        openBookingsModal('services');
+                        return true;
+                    }
+                } catch (ex) { console.error(ex); alert('Server Error'); return false; }
+            });
+        }
+
+        // --- NEW: USER BOOKINGS MODAL LOGIC (UPDATED WITH TABS) ---
+        async function openBookingsModal(defaultTab = 'test_drives') {
+            const uid = localStorage.getItem('general_user_id');
+            if (!uid) { alert("Please login first!"); return; }
+
+            document.getElementById('user-bookings-modal').classList.remove('hidden');
+            switchBookingTab(defaultTab);
+
+            // Set initial loading state
+            document.querySelectorAll('.booking-tab-content > div').forEach(el => {
+                el.innerHTML = '<div class="text-center text-gray-500 py-4"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+            });
+
+            try {
+                // 1. Fetch Rentals
+                try {
+                    const resRent = await fetch(`${API_BASE_URL}/user/bookings?user_id=${uid}&_t=${Date.now()}`);
+                    if (resRent.ok) {
+                        const rentals = await resRent.json();
+                        renderRentalList(rentals);
+                    } else {
+                        renderRentalList([]);
+                    }
+                } catch(e) { console.error(e); renderRentalList([]); }
+
+                // 2. Fetch Mechanic Requests
+                try {
+                    const resMech = await fetch(`${API_BASE_URL}/user/mechanic_bookings?user_id=${uid}&_t=${Date.now()}`);
+                    if (resMech.ok) {
+                        const mechs = await resMech.json();
+                        renderMechanicList(mechs);
+                    } else {
+                        renderMechanicList([]);
+                    }
+                } catch(e) { console.error(e); renderMechanicList([]); }
+
+                // 3. Fetch Test Drives
+                try {
+                    const resTest = await fetch(`${API_BASE_URL}/user/test_drives?user_id=${uid}&_t=${Date.now()}`);
+                    if (resTest.ok) {
+                        const tests = await resTest.json();
+                        renderTestList(tests);
+                    } else {
+                        renderTestList([]);
+                    }
+                } catch(e) { console.error(e); renderTestList([]); }
+
+                // 4. Fetch Service Center Appointments
+                try {
+                    const resService = await fetch(`${API_BASE_URL}/user/service_appointments?user_id=${uid}&_t=${Date.now()}`);
+                    if (resService.ok) {
+                        const services = await resService.json();
+                        renderServiceList(services);
+                    } else {
+                        renderServiceList([]);
+                    }
+                } catch(e) { console.error(e); renderServiceList([]); }
+
+                // 5. Fetch My Listings
+                try {
+                    await fetchMyListings(uid);
+                } catch(e) { console.error(e); }
+
+            } catch (error) {
+                console.error("Error managing bookings modal:", error);
+            }
+        }
+
+        function switchBookingTab(tabName) {
+            // Hide all contents
+            document.querySelectorAll('.booking-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.booking-tab-content').forEach(el => el.classList.remove('active'));
+
+            // Deactivate all buttons
+            document.querySelectorAll('.modal-tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            // Show selected content
+            const content = document.getElementById(`tab-content-${tabName}`);
+            if (content) {
+                content.classList.remove('hidden');
+                content.classList.add('active');
+            }
+
+            // Activate button
+            const btn = document.getElementById(`tab-btn-${tabName}`);
+            if (btn) btn.classList.add('active');
+        }
+
+        function getStatusBadge(status) {
+            if (!status) return '<span class="px-2 py-1 rounded text-[10px] uppercase font-bold bg-gray-500/20 text-gray-400">Unknown</span>';
+            const s = status.toLowerCase();
+            if (s === 'pending') return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] uppercase font-bold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30" title="Awaiting admin review">
+                <i class="fa-solid fa-clock text-[8px]"></i> Pending</span>`;
+            if (s === 'confirmed' || s === 'approved') return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] uppercase font-bold bg-green-500/20 text-green-400 border border-green-500/30">
+                <i class="fa-solid fa-circle-check text-[8px]"></i> ${status}</span>`;
+            if (s === 'rejected') return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] uppercase font-bold bg-red-500/20 text-red-400 border border-red-500/30">
+                <i class="fa-solid fa-circle-xmark text-[8px]"></i> Rejected</span>`;
+            if (s === 'completed') return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] uppercase font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                <i class="fa-solid fa-flag-checkered text-[8px]"></i> Completed</span>`;
+            return `<span class="px-2 py-1 rounded text-[10px] uppercase font-bold bg-purple-500/20 text-purple-400">${status}</span>`;
+        }
+
+        function renderRentalList(items) {
+            const container = document.getElementById('user-rental-list');
+            if (!items || !items.length) { container.innerHTML = '<div class="text-gray-500 text-sm italic text-center py-8"><i class="fa-solid fa-car text-4xl text-gray-600 mb-3 block"></i>No rental bookings found.</div>'; return; }
+            container.innerHTML = items.map(b => `
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex justify-between items-center gap-4 hover:bg-white/8 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 flex-shrink-0">
+                            <i class="fa-solid fa-car text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white">${b.vehicle_model || 'Vehicle'}</h4>
+                            <p class="text-xs text-gray-400">${b.agency_name || 'Agency'}</p>
+                            <p class="text-xs text-purple-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${b.start_date} &bull; ${b.days} Day(s)</p>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <span class="block text-sm font-bold text-white mb-1">&#8377;${parseFloat(b.total_amount || 0).toLocaleString()}</span>
+                        <div class="text-[10px] text-gray-500 mb-1">${b.payment_mode || ''}</div>
+                        ${getStatusBadge(b.status)}
+                        ${b.status === 'Pending' ? '<p class="text-[9px] text-yellow-500/70 mt-1 italic">Awaiting admin review</p>' : ''}
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderMechanicList(items) {
+            const container = document.getElementById('user-mechanic-list');
+            if (!items || !items.length) { container.innerHTML = '<div class="text-gray-500 text-sm italic">No mechanic requests found.</div>'; return; }
+            container.innerHTML = items.map(m => `
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-white">${m.mechanic_name || 'Mechanic'}</h4>
+                        <p class="text-xs text-gray-400">Roadside / Repair</p>
+                        <p class="text-xs text-orange-400 mt-1">${m.booking_date} at ${m.booking_time}</p>
+                    </div>
+                    <div class="text-right flex flex-col items-end gap-2">
+                        <span class="px-2 py-1 rounded text-[10px] uppercase font-bold bg-orange-500/20 text-orange-400">${m.status}</span>
+                        ${m.status === 'Approved' ? `<button onclick="mechPayNow('${m.id}')" class="bg-green-600 hover:bg-green-500 text-white text-[10px] px-3 py-1 rounded font-bold transition shadow-lg"><i class='fa-solid fa-credit-card mr-1'></i>Pay Now</button>` : ''}
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderTestList(items) {
+            const container = document.getElementById('user-test-drive-list');
+            if (!items || !items.length) { container.innerHTML = '<div class="text-gray-500 text-sm italic text-center py-8"><i class="fa-solid fa-steering-wheel text-4xl text-gray-600 mb-3 block"></i>No test drives found.</div>'; return; }
+            container.innerHTML = items.map(t => `
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex justify-between items-center hover:bg-white/8 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                            <i class="fa-solid fa-car"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white">${t.car_model || 'Car'}</h4>
+                            <p class="text-xs text-gray-400">${t.showroom_name}</p>
+                            <p class="text-[10px] text-emerald-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${t.preferred_date} &bull; <i class="fa-regular fa-clock mx-1"></i>${t.preferred_time || ''}</p>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                         ${getStatusBadge(t.status)}
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderServiceList(items) {
+            const container = document.getElementById('user-service-center-list');
+            if (!items || !items.length) { container.innerHTML = '<div class="text-gray-500 text-sm italic text-center py-8"><i class="fa-solid fa-screwdriver-wrench text-4xl text-gray-600 mb-3 block"></i>No service appointments found.</div>'; return; }
+            container.innerHTML = items.map(s => {
+                return `
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex justify-between items-start gap-4 hover:bg-white/8 transition">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-screwdriver-wrench text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white">${s.center_name || 'Service Center'}</h4>
+                            <p class="text-xs text-gray-400">${s.vehicle_model || 'Vehicle'}</p>
+                            <p class="text-xs text-blue-400 mt-0.5">
+                                <i class="fa-regular fa-calendar mr-1"></i>${s.service_date}
+                                <i class="fa-regular fa-clock ml-2 mr-1"></i>${s.service_time}
+                            </p>
+                            ${s.issue ? `<p class="text-[10px] text-gray-500 mt-0.5 italic max-w-[200px] truncate" title="${s.issue}">Issue: ${s.issue}</p>` : ''}
+                            ${s.pickup_drop === 'Yes' ? '<span class="text-[9px] bg-purple-500/10 text-purple-400 px-1.5 py-0.5 rounded mt-1 inline-block"><i class="fa-solid fa-truck-pickup mr-1"></i>Pickup requested</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 flex-shrink-0">
+                        ${getStatusBadge(s.status)}
+                        ${s.status === 'Pending' ? '<p class="text-[9px] text-yellow-500/70 mt-1 italic text-right">Awaiting admin review</p>' : ''}
+                    </div>
+                </div>`
+            }).join('');
+        }
+
+        function closeUserBookingsModal() {
+            document.getElementById('user-bookings-modal').classList.add('hidden');
+        }
+
+        async function detectLocation(id, cb) { if (!navigator.geolocation) return alert("No GPS"); navigator.geolocation.getCurrentPosition(async p => { try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${p.coords.latitude}&lon=${p.coords.longitude}`); const d = await r.json(); if (d.address) { document.getElementById(id).value = d.address.city || ''; if (cb) cb(); } } catch { } }); }
+
+        async function triggerSOS() {
+            if (!confirm("Are you in an emergency? This will alert nearby mechanics.")) return;
+
+            navigator.geolocation.getCurrentPosition(async p => {
+                try {
+                    const res = await fetch(`${API_BASE_URL}/sos`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: localStorage.getItem('general_user_id') || 0,
+                            lat: p.coords.latitude,
+                            lng: p.coords.longitude,
+                            issue: 'Emergency Assistance Needed'
+                        })
+                    });
+                    if (res.ok) alert('SOS Alert Sent! Nearby mechanics have been notified.');
+                    else alert('Failed to send SOS.');
+                } catch { alert('Connection Failed'); }
+            }, () => alert("GPS Access Denied. Cannot send location."));
+        }
+
+        function openAuthModal(mode) {
+            document.getElementById('user-auth-modal').classList.remove('hidden');
+            switchAuthMode(mode);
+        }
+        function closeAuthModal() {
+            document.getElementById('user-auth-modal').classList.add('hidden');
+        }
+        function switchAuthMode(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('form-user-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-user-signup').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-modal-title').innerText = isLogin ? 'Welcome Back' : 'Create Account';
+        }
+
+        async function handleUserLogin(e) {
+            e.preventDefault();
+            const contact = document.getElementById('userLoginContact').value;
+            const pass = document.getElementById('userLoginPass').value;
+            try {
+                const res = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contact: contact, password: pass, role: 'user' })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('general_user_id', data.user_id);
+                    localStorage.setItem('general_username', data.name);
+                    localStorage.setItem('general_email', data.email || '');
+                    localStorage.setItem('general_contact', data.contact || '');
+                    closeAuthModal();
+                    updateNavProfile();
+                    alert("Logged in successfully!");
+                } else {
+                    alert("Login failed: " + (data.error || "Check credentials"));
+                }
+            } catch (e) { console.error(e); alert("Server Error"); }
+        }
+
+        async function handleUserSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('userRegName').value;
+            const contact = document.getElementById('userRegContact').value;
+            const email = document.getElementById('userRegEmail').value;
+            const pass = document.getElementById('userRegPass').value;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, contact, email, password: pass, role: 'user' })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert("Account created! Please login.");
+                    switchAuthMode('login');
+                } else {
+                    alert("Registration failed: " + data.error);
+                }
+            } catch (e) { alert("Server Error"); }
+        }
+
+        function handleUserLogout() {
+            localStorage.removeItem('general_user_id');
+            localStorage.removeItem('general_username');
+            localStorage.removeItem('general_email');
+            localStorage.removeItem('general_contact');
+            updateNavProfile();
+            location.reload();
+        }
+
+        // --- SELL VEHICLE MODAL ---
+        function openSellModal(type) {
+            const uid = localStorage.getItem('general_user_id');
+            if (!uid) { alert("Please login to sell your vehicle."); openAuthModal('login'); return; }
+            document.getElementById('sell-vehicle-modal').classList.remove('hidden');
+            document.getElementById('sell-vehicle-type').value = type;
+            document.getElementById('sell-type-text').innerText = type === 'car' ? 'Car' : 'Bike';
+
+            // RESET FIELDS
+            document.getElementById('sell-vehicle-id').value = ''; // Reset ID
+            document.getElementById('sell-make').value = '';
+            document.getElementById('sell-model').value = '';
+            document.getElementById('sell-year').value = '';
+            document.getElementById('sell-price').value = '';
+            document.getElementById('sell-location').value = '';
+            document.getElementById('sell-contact').value = '';
+
+            // Reset File Inputs
+            document.getElementById('sell-insurance-check').checked = false;
+            document.getElementById('insurance-upload-div').classList.add('hidden');
+            document.getElementById('sell-insurance-file').value = '';
+
+            document.getElementById('sell-puc-check').checked = false;
+            document.getElementById('puc-upload-div').classList.add('hidden');
+            document.getElementById('sell-puc-file').value = '';
+
+            // Reset Multiple Images
+            document.getElementById('sell-vehicle-images').value = '';
+            document.getElementById('sell-existing-image').value = '';
+
+            // Reset Button Text
+            const form = document.querySelector('#sell-vehicle-modal form');
+            const btn = form.querySelector('button');
+            if (btn) btn.innerText = "Submit Listing";
+        }
+
+        const convertToBase64 = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+
+        async function handleSellSubmit(e) {
+            e.preventDefault();
+
+            // Handle Insurance & PUC Files
+            const insFile = document.getElementById('sell-insurance-file').files[0];
+            const pucFile = document.getElementById('sell-puc-file').files[0];
+
+            let insuranceBase64 = null;
+            let pucBase64 = null;
+
+            if (insFile) insuranceBase64 = await convertToBase64(insFile);
+            if (pucFile) pucBase64 = await convertToBase64(pucFile);
+
+            // Handle Multiple Images
+            const imageInput = document.getElementById('sell-vehicle-images');
+            const existingImage = document.getElementById('sell-existing-image').value;
+            let finalImageStr = existingImage || 'https://via.placeholder.com/400';
+
+            if (imageInput.files && imageInput.files.length > 0) {
+                const imageUrls = [];
+                for (let i = 0; i < Math.min(imageInput.files.length, 5); i++) {
+                    const base64 = await convertToBase64(imageInput.files[i]);
+                    imageUrls.push(base64);
+                }
+                finalImageStr = JSON.stringify(imageUrls);
+            }
+
+            const lid = document.getElementById('sell-vehicle-id').value;
+            const method = lid ? 'PUT' : 'POST';
+
+            const data = {
+                id: lid,
+                user_id: localStorage.getItem('general_user_id'),
+                type: document.getElementById('sell-vehicle-type').value,
+                make: document.getElementById('sell-make').value,
+                model: document.getElementById('sell-model').value,
+                year: document.getElementById('sell-year').value,
+                price: document.getElementById('sell-price').value,
+                location: document.getElementById('sell-location').value,
+                contact: document.getElementById('sell-contact').value,
+                image: finalImageStr,
+                insurance_valid: document.getElementById('sell-insurance-check').checked,
+                puc_valid: document.getElementById('sell-puc-check').checked,
+                insurance_file: insuranceBase64,
+                puc_file: pucBase64
+            };
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/user-listings`, {
+                    method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert(lid ? "Listing Updated! It is now pending approval." : "Listing Submitted Successfully!");
+                    document.getElementById('sell-vehicle-modal').classList.add('hidden');
+                    // Refresh if bookings modal is open
+                    if (!document.getElementById('user-bookings-modal').classList.contains('hidden')) {
+                        fetchMyListings(localStorage.getItem('general_user_id'));
+                    }
+                } else { alert("Failed to submit listing"); }
+            } catch { alert("Server Error"); }
+        }
+
+        async function fetchMyListings(uid) {
+            const container = document.getElementById('user-listings-list');
+            if (!container) return;
+            // container.innerHTML = '<div class="text-center text-gray-500 py-4"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+            try {
+                const res = await fetch(`${API_BASE_URL}/user-listings?user_id=${uid}`);
+                const data = await res.json();
+                myListingsData = data; // Store globally
+                renderMyListings(data);
+            } catch {
+                container.innerHTML = '<div class="text-red-400 text-sm">Failed to load listings.</div>';
+            }
+        }
+
+        function renderMyListings(items) {
+            const container = document.getElementById('user-listings-list');
+            if (!items || !items.length) { container.innerHTML = '<div class="text-gray-500 text-sm italic py-4">You have not listed any vehicles yet.</div>'; return; }
+
+            container.innerHTML = items.map((item, index) => {
+                let statusColor = 'bg-yellow-500/20 text-yellow-400';
+                if (item.status === 'Active') statusColor = 'bg-green-500/20 text-green-400';
+                if (item.status === 'Rejected') statusColor = 'bg-red-500/20 text-red-400';
+
+                let displayImg = item.image || 'https://via.placeholder.com/100';
+                try {
+                    if (displayImg.startsWith('[')) {
+                        const parsed = JSON.parse(displayImg);
+                        displayImg = parsed[0] || 'https://via.placeholder.com/100';
+                    }
+                } catch (e) { }
+
+                return `
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-4 w-full md:w-auto">
+                        <div class="w-16 h-16 bg-gray-800 rounded-lg overflow-hidden shrink-0">
+                            <img src="${displayImg}" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white text-lg leading-tight mb-1">${item.year} ${item.make} ${item.model}</h4>
+                            <p class="text-sm text-amber-400 font-bold">₹${item.price}</p>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded ${statusColor} mt-1 inline-block border border-white/5">${item.status}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto mt-2 md:mt-0">
+                        <button onclick="openEditListing(${index})" class="flex-1 md:flex-none bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition shadow-lg flex items-center justify-center gap-2"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                        <button onclick="deleteListing(${item.id})" class="flex-1 md:flex-none bg-red-600/20 hover:bg-red-600/30 text-red-400 hover:text-red-200 border border-red-500/30 px-4 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2"><i class="fa-solid fa-trash"></i> Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function deleteListing(id) {
+            if (!confirm("Are you sure you want to delete this listing?")) return;
+            const uid = localStorage.getItem('general_user_id');
+            try {
+                const res = await fetch(`${API_BASE_URL}/user-listings?id=${id}&user_id=${uid}`, { method: 'DELETE' });
+                if (res.ok) {
+                    alert("Listing deleted.");
+                    fetchMyListings(uid); // Refresh
+                } else {
+                    alert("Failed to delete.");
+                }
+            } catch { alert("Connection Error"); }
+        }
+
+        function openEditListing(index) {
+            const item = myListingsData[index];
+            if (!item) return;
+
+            openSellModal(item.type);
+
+            // Populate Fields
+            document.getElementById('sell-vehicle-id').value = item.id;
+            document.getElementById('sell-make').value = item.make;
+            document.getElementById('sell-model').value = item.model;
+            document.getElementById('sell-year').value = item.year;
+            document.getElementById('sell-price').value = item.price;
+            document.getElementById('sell-location').value = item.location;
+            document.getElementById('sell-contact').value = item.contact;
+            document.getElementById('sell-existing-image').value = item.image || '';
+
+            // Handle Checkboxes
+            document.getElementById('sell-insurance-check').checked = !!item.insurance_valid;
+            document.getElementById('insurance-upload-div').classList.toggle('hidden', !item.insurance_valid);
+
+            document.getElementById('sell-puc-check').checked = !!item.puc_valid;
+            document.getElementById('puc-upload-div').classList.toggle('hidden', !item.puc_valid);
+
+            // Update Submit Button Text
+            const form = document.querySelector('#sell-vehicle-modal form');
+            const btn = form.querySelector('button');
+            if (btn) btn.innerText = "Update Listing";
+        }
+
+        function updateNavProfile() {
+            const u = localStorage.getItem('general_user_id');
+            document.getElementById('user-auth-buttons').classList.toggle('hidden', !!u);
+            const profileDisplay = document.getElementById('user-profile-display');
+            profileDisplay.classList.toggle('hidden', !u);
+            profileDisplay.classList.toggle('flex', !!u);
+
+            if (u) {
+                const name = localStorage.getItem('general_username');
+                const email = localStorage.getItem('general_email');
+                const contact = localStorage.getItem('general_contact');
+
+                // Navbar
+                document.getElementById('display-username').innerText = name;
+                if (document.getElementById('display-email')) document.getElementById('display-email').innerText = email || '';
+
+                // Modal
+                if (document.getElementById('profile-name')) document.getElementById('profile-name').innerText = name;
+                if (document.getElementById('profile-email')) {
+                    // Check for null, undefined, empty string, or string "null"/"undefined"
+                    const hasEmail = email && email !== 'null' && email !== 'undefined' && email.trim() !== '';
+                    document.getElementById('profile-email').innerText = hasEmail ? email : 'No Email Provided';
+
+                    if (!hasEmail) {
+                        document.getElementById('profile-email').classList.add('text-red-400', 'italic');
+                    } else {
+                        document.getElementById('profile-email').classList.remove('text-red-400', 'italic');
+                    }
+                }
+
+                // Phone
+                if (document.getElementById('profile-contact')) {
+                    const hasContact = contact && contact !== 'null' && contact !== 'undefined' && contact.trim() !== '';
+                    document.getElementById('profile-contact').innerText = hasContact ? contact : 'Not Set';
+                }
+            }
+        }
+
+        // --- PAYMENT GATEWAY DEMO (UNIFIED) ---
+        let _paymentSuccessCallback = null;
+        let _paymentItemName = 'Service';
+        let _paymentAmount = 0;
+
+        // Helper for mechanic Post-Approval Pay Now button
+        function mechPayNow(bookingId) {
+            openPaymentModal(99, 'Mechanic Service (Approved)', async (txnId) => {
+                try {
+                    const res = await fetch(`${API_BASE_URL}/user/booking/pay`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ booking_id: bookingId })
+                    });
+                    if (res.ok) { 
+                        alert("Payment processed! Booking is now Paid.");
+                        closePaymentModal();
+                        openBookingsModal('mechanics');
+                        return true;
+                    } else { 
+                        alert("Payment update failed."); 
+                        return false;
+                    }
+                } catch { alert('Connection Error'); return false; }
+            });
+        }
+
+        let currentPaymentMethod = 'card';
+
+        function togglePaymentMethod(method) {
+            currentPaymentMethod = method;
+            const btnCard = document.getElementById('btn-method-card');
+            const btnUpi = document.getElementById('btn-method-upi');
+            const cardFields = document.getElementById('card-details-fields');
+            const upiFields = document.getElementById('upi-details-fields');
+
+            if (method === 'card') {
+                btnCard.className = 'bg-blue-600 border border-blue-500 text-white p-2 rounded-lg text-sm font-bold transition flex justify-center items-center gap-2';
+                btnUpi.className = 'bg-[#1e293b] border border-white/10 text-gray-400 hover:text-white p-2 rounded-lg text-sm transition flex justify-center items-center gap-2';
+                cardFields.classList.remove('hidden');
+                upiFields.classList.add('hidden');
+            } else {
+                btnUpi.className = 'bg-blue-600 border border-blue-500 text-white p-2 rounded-lg text-sm font-bold transition flex justify-center items-center gap-2';
+                btnCard.className = 'bg-[#1e293b] border border-white/10 text-gray-400 hover:text-white p-2 rounded-lg text-sm transition flex justify-center items-center gap-2';
+                upiFields.classList.remove('hidden');
+                cardFields.classList.add('hidden');
+            }
+        }
+
+        function openPaymentDemo() {
+            openPaymentModal(1, 'Demo Payment (Test Mode)', null);
+        }
+
+        /**
+         * Opens the demo payment gateway modal.
+         * @param {number} amount   - Amount in INR (0 = free booking)
+         * @param {string} itemName - Service/product name shown in modal
+         * @param {Function|null} successCallback - Called with (txnId) after simulated success
+         */
+        function openPaymentModal(amount = 0, itemName = 'Service Booking', successCallback = null) {
+            _paymentSuccessCallback = successCallback;
+            _paymentItemName = itemName;
+            _paymentAmount = amount;
+
+            const modal = document.getElementById('payment-modal');
+            modal.classList.remove('hidden');
+
+            // Reset to Step 1
+            document.getElementById('payment-step-1').classList.remove('hidden');
+            document.getElementById('payment-step-2').classList.add('hidden');
+            document.getElementById('payment-step-3').classList.add('hidden');
+
+            // Fill in service / amount details
+            document.getElementById('pay-item-name').innerText = itemName;
+            document.getElementById('pay-amount').innerText = amount > 0 ? `₹${amount.toLocaleString('en-IN')}` : '₹0 (Free)';
+
+            const zeroMsg = document.getElementById('zero-cost-msg');
+            const cardFields = document.getElementById('card-details-fields');
+            const payBtn = document.getElementById('pay-btn');
+
+            if (amount === 0) {
+                zeroMsg.classList.remove('hidden');
+                payBtn.innerHTML = `<i class="fa-solid fa-gift mr-2"></i><span>Confirm Free Booking</span>`;
+                payBtn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+                payBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            } else {
+                zeroMsg.classList.add('hidden');
+                cardFields.classList.remove('opacity-50', 'pointer-events-none');
+                payBtn.innerHTML = `<i class="fa-solid fa-lock mr-2"></i><span>Pay ₹${amount.toLocaleString('en-IN')} Securely</span>`;
+                payBtn.classList.add('bg-blue-600', 'hover:bg-blue-500');
+                payBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+            _paymentSuccessCallback = null;
+        }
+
+        function playConfetti() {
+            if (typeof confetti !== 'undefined') {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+        }
+
+        function processPayment(e) {
+            e.preventDefault();
+
+            // Step 1 → Step 2 (Processing)
+            document.getElementById('payment-step-1').classList.add('hidden');
+            document.getElementById('payment-step-2').classList.remove('hidden');
+
+            // Simulate 2s processing delay
+            setTimeout(async () => {
+                const txnId = 'TXN' + Math.floor(Math.random() * 1000000000);
+
+                // Execute the booking API call after payment simulation
+                if (_paymentSuccessCallback) {
+                    const success = await _paymentSuccessCallback(txnId);
+                    if (!success) {
+                        // If it failed, revert to step 1 so they can fix errors
+                        document.getElementById('payment-step-2').classList.add('hidden');
+                        document.getElementById('payment-step-1').classList.remove('hidden');
+                        return;
+                    }
+                }
+
+                // Step 2 → Step 3 (Success) ONLY if API passed
+                document.getElementById('payment-step-2').classList.add('hidden');
+                document.getElementById('payment-step-3').classList.remove('hidden');
+                playConfetti();
+
+                document.getElementById('txn-id').innerText = txnId;
+                document.getElementById('receipt-email').innerText = localStorage.getItem('general_email') || 'user@example.com';
+
+                // Add service name and amount to receipt area
+                const receiptBox = document.querySelector('#payment-step-3 .bg-white\/5');
+                if (receiptBox) {
+                    receiptBox.innerHTML = `
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-400">Service</span>
+                            <span class="text-white font-bold text-right max-w-[180px] truncate">${_paymentItemName}</span>
+                        </div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-400">Amount Paid</span>
+                            <span class="text-emerald-400 font-bold">${_paymentAmount > 0 ? '₹' + _paymentAmount.toLocaleString('en-IN') : '₹0 (Free)'}</span>
+                        </div>
+                        <div class="border-t border-white/10 pt-2 mt-2">
+                            <p class="text-xs text-gray-400 mb-1">Receipt sent to:</p>
+                            <p class="text-white font-bold" id="receipt-email">${localStorage.getItem('general_email') || 'user@example.com'}</p>
+                        </div>`;
+                }
+
+                // Confetti celebration
+                if (typeof confetti !== 'undefined') {
+                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                }
+
+                // Execute the booking API call after payment simulation
+                if (_paymentSuccessCallback) {
+                    await _paymentSuccessCallback(txnId);
+                }
+            }, 2000);
+        }
+
+        function downloadReceipt() {
+            const txn = document.getElementById('txn-id')?.innerText || 'TXN_UNKNOWN';
+            const email = localStorage.getItem('general_email') || 'user@example.com';
+            const amountText = _paymentAmount > 0 ? `₹${_paymentAmount.toLocaleString('en-IN')}` : '₹0 (Free Booking)';
+            const now = new Date().toLocaleString('en-IN');
+            const text = [
+                '╔══════════════════════════════════════╗',
+                '║       CarTrade – Payment Receipt      ║',
+                '╚══════════════════════════════════════╝',
+                '',
+                `Transaction ID : ${txn}`,
+                `Service        : ${_paymentItemName}`,
+                `Amount         : ${amountText}`,
+                `Email          : ${email}`,
+                `Date & Time    : ${now}`,
+                '',
+                '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+                'This is a DEMO receipt. No real payment',
+                'was processed. For testing only.',
+                '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+                '',
+                'Thank you for using CarTrade! 🚗'
+            ].join('\r\n');
+            const blob = new Blob([text], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `CarTrade_Receipt_${txn}.txt`;
+            a.click();
+        }
+
+
+
+        // --- PROFILE MANAGEMENT ---
+        async function openProfileModal() {
+            document.getElementById('profile-modal').classList.remove('hidden');
+            switchProfileMode('view');
+
+            const uid = localStorage.getItem('general_user_id');
+            if (!uid) return;
+
+            try {
+                // Fetch fresh data from backend (with cache busting)
+                const res = await fetch(`${API_BASE_URL}/user/${uid}?t=${new Date().getTime()}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    console.log("Profile Data Fetched:", data);
+
+                    // Update LocalStorage to keep in sync
+                    localStorage.setItem('general_username', data.name);
+                    localStorage.setItem('general_email', data.email);
+                    localStorage.setItem('general_contact', data.contact || '');
+
+                    // Update Navbar UI
+                    document.getElementById('display-username').innerText = data.name;
+                    if (document.getElementById('display-email')) document.getElementById('display-email').innerText = data.email || '';
+
+                    // Update Modal UI
+                    document.getElementById('profile-name').innerText = data.name;
+                    document.getElementById('profile-email').innerText = data.email || 'No Email';
+
+                    // Robust check for contact
+                    if (data.contact && data.contact !== 'null' && data.contact !== 'None') {
+                        document.getElementById('profile-contact').innerText = data.contact;
+                    } else {
+                        document.getElementById('profile-contact').innerText = 'Not Set';
+                    }
+
+                    document.getElementById('profile-role').innerText = (data.role || 'User').toUpperCase();
+
+                    // Pre-fill Edit Form
+                    document.getElementById('edit-name').value = data.name;
+                    document.getElementById('edit-email').value = data.email || '';
+                    document.getElementById('edit-contact').value = data.contact || '';
+                }
+            } catch (e) {
+                console.error("Failed to fetch user data", e);
+                alert("Debug: Failed to fetch profile data. Check console.");
+            }
+        }
+
+        function switchProfileMode(mode) {
+            document.getElementById('p-mode-view').classList.add('hidden');
+            document.getElementById('p-mode-edit').classList.add('hidden');
+            document.getElementById('p-mode-password').classList.add('hidden');
+            document.getElementById(`p-mode-${mode}`).classList.remove('hidden');
+        }
+
+        async function submitProfileUpdate(e) {
+            e.preventDefault();
+            const name = document.getElementById('edit-name').value;
+            const email = document.getElementById('edit-email').value;
+            const contact = document.getElementById('edit-contact').value;
+            const uid = localStorage.getItem('general_user_id');
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/user/update`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: uid, name, email, contact })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert('Profile Updated Successfully!');
+                    openProfileModal(); // Refresh
+                } else {
+                    alert('Update Failed: ' + (data.error || 'Unknown Error'));
+                }
+            } catch (e) { alert('Server Error'); }
+        }
+
+        async function submitPasswordChange(e) {
+            e.preventDefault();
+            const oldPass = document.getElementById('cp-old').value;
+            const newPass = document.getElementById('cp-new').value;
+            const confirmPass = document.getElementById('cp-confirm').value;
+            const uid = localStorage.getItem('general_user_id');
+
+            if (newPass !== confirmPass) {
+                alert("New passwords do not match!");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/user/change_password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: uid, old_password: oldPass, new_password: newPass })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert('Password Changed Successfully!');
+                    switchProfileMode('view');
+                    document.getElementById('form-change-password').reset();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown Error'));
+                }
+            } catch (e) { alert('Server Error'); }
+        }
+
+        window.onload = function () {
+            // loadTheme is now handled centrally by theme.js in DOMContentLoaded
+            updateNavProfile();
+            setSearchType('showroom');
+        };
+    </script>
+    <script src="theme.js"></script>
+    <!-- USER PROFILE MODAL -->
+    <div id="profile-modal"
+        class="fixed inset-0 z-[300] hidden flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-sm p-6 relative border border-white/10 text-center">
+            <button onclick="document.getElementById('profile-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-white/60 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <div
+                class="w-20 h-20 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-full mx-auto flex items-center justify-center text-3xl text-white font-bold mb-4 shadow-lg shadow-emerald-500/20">
+                <i class="fa-solid fa-user"></i>
+            </div>
+
+            <!-- VIEW MODE -->
+            <div id="p-mode-view">
+                <h2 class="text-2xl font-bold text-white mb-1" id="profile-name">User Name</h2>
+                <div class="flex items-center justify-center gap-2 text-sm text-gray-400 mb-6">
+                    <span id="profile-email">user@example.com</span>
+                    <span class="text-xs bg-white/10 px-2 py-0.5 rounded text-emerald-400" id="profile-role">User</span>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-4 mb-6 text-left border border-white/5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Phone Number</span>
+                        <span class="text-sm font-bold text-white" id="profile-contact">Not Set</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="switchProfileMode('edit')"
+                        class="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white py-3 rounded-xl transition flex items-center justify-center gap-2 group">
+                        <i class="fa-solid fa-pen-to-square text-gray-400 group-hover:text-emerald-400"></i> Edit
+                        Profile
+                    </button>
+                    <button onclick="switchProfileMode('password')"
+                        class="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white py-3 rounded-xl transition flex items-center justify-center gap-2 group">
+                        <i class="fa-solid fa-key text-gray-400 group-hover:text-yellow-400"></i> Change Password
+                    </button>
+                    <button onclick="handleUserLogout()"
+                        class="w-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 py-3 rounded-xl transition flex items-center justify-center gap-2 mt-4">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- EDIT MODE -->
+            <div id="p-mode-edit" class="hidden text-left">
+                <h3 class="text-lg font-bold text-white mb-4 text-center">Edit Profile</h3>
+                <form onsubmit="submitProfileUpdate(event)" class="space-y-3">
+                    <div>
+                        <label class="text-xs text-gray-500 font-bold block mb-1">Full Name</label>
+                        <input type="text" id="edit-name" class="glass-input w-full p-2.5 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 font-bold block mb-1">Email Address</label>
+                        <input type="email" id="edit-email" class="glass-input w-full p-2.5 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 font-bold block mb-1">Phone Number</label>
+                        <input type="tel" id="edit-contact" class="glass-input w-full p-2.5 rounded-lg"
+                            pattern="[0-9]{10}" title="10 digit mobile number" placeholder="Update Phone Number"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="10">
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button type="submit"
+                            class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-lg font-bold transition">Save</button>
+                        <button type="button" onclick="switchProfileMode('view')"
+                            class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2 rounded-lg transition">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- CHANGE PASSWORD MODE -->
+            <div id="p-mode-password" class="hidden text-left">
+                <h3 class="text-lg font-bold text-white mb-4 text-center">Change Password</h3>
+                <form id="form-change-password" onsubmit="submitPasswordChange(event)" class="space-y-3">
+                    <div>
+                        <label class="text-xs text-gray-500 font-bold block mb-1">Old Password</label>
+                        <input type="password" id="cp-old" class="glass-input w-full p-2.5 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 font-bold block mb-1">New Password</label>
+                        <input type="password" id="cp-new" class="glass-input w-full p-2.5 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 font-bold block mb-1">Confirm New Password</label>
+                        <input type="password" id="cp-confirm" class="glass-input w-full p-2.5 rounded-lg" required>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button type="submit"
+                            class="flex-1 bg-yellow-600 hover:bg-yellow-500 text-white py-2 rounded-lg font-bold transition">Update</button>
+                        <button type="button" onclick="switchProfileMode('view')"
+                            class="flex-1 bg-white/10 hover:bg-white/20 text-white py-2 rounded-lg transition">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

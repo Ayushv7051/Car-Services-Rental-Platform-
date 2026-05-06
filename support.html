@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Center - CarTrade</title>
+    <link href="tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .bg-fixed-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-bubble-user {
+            background: #3b82f6;
+            color: white;
+            border-radius: 12px 12px 0 12px;
+        }
+
+        .chat-bubble-admin {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border-radius: 12px 12px 12px 0;
+        }
+
+        .glass-input {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+
+<body class="flex flex-col h-screen">
+    <div class="bg-fixed-layer"></div>
+
+    <!-- Header -->
+    <header class="glass-panel h-16 flex items-center justify-between px-6 z-20 shrink-0">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='index.html'">
+            <div class="bg-blue-600 text-white p-1.5 rounded-lg"><i class="fa-solid fa-headset"></i></div>
+            <h1 class="font-bold text-lg">CarTrade <span class="text-blue-400">Support</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- Premium Theme Toggle Pill -->
+            <div class="relative" title="Switch Theme">
+                <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                    <div class="theme-toggle-stars">
+                        <span></span><span style="width:3px;height:3px"></span><span></span>
+                    </div>
+                    <div class="theme-toggle-sun">☀</div>
+                    <div class="theme-toggle-knob">
+                        <i class="fa-solid fa-moon theme-icon"></i>
+                    </div>
+                </button>
+            </div>
+            <div class="text-sm text-gray-400 flex items-center">
+                <i class="fa-solid fa-circle text-green-500 text-[8px] mr-1"></i> Admin Online
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex overflow-hidden">
+
+        <!-- Sidebar (User Info) -->
+        <aside class="w-full md:w-80 glass-panel border-r border-white/5 flex flex-col p-6 z-10 overflow-y-auto">
+            <h2 class="text-xl font-bold mb-6">Start a Chat</h2>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Your Role</label>
+                    <select id="roleSelect" class="glass-input w-full p-3 rounded-xl text-sm"
+                        onchange="autoFillIdentity()">
+                        <option value="user">Customer (General User)</option>
+                        <option value="seller">Car Seller (Showroom)</option>
+                        <option value="rental">Rental Partner</option>
+                        <option value="mechanic">Mechanic Partner</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Your Name</label>
+                    <input type="text" id="userName" class="glass-input w-full p-3 rounded-xl text-sm"
+                        placeholder="Enter Name">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Subject / Issue</label>
+                    <select id="ticketSubject" class="glass-input w-full p-3 rounded-xl text-sm">
+                        <option value="Technical Issue">Technical Issue</option>
+                        <option value="Booking Problem">Booking Problem</option>
+                        <option value="Payment Dispute">Payment Dispute</option>
+                        <option value="Account Verification">Account Verification</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <button onclick="startChat()" id="btnStart"
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg mt-4">
+                    Connect to Admin
+                </button>
+
+                <div id="activeTicketInfo"
+                    class="hidden mt-6 p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
+                    <div class="text-xs text-green-400 font-bold uppercase mb-1">Active Ticket</div>
+                    <div class="text-sm text-white" id="ticketIdDisplay">#---</div>
+                    <div class="text-xs text-gray-400 mt-1">Chat is live.</div>
+                </div>
+            </div>
+
+            <!-- Footer in Sidebar (Contact Info Only) -->
+            <div class="mt-auto pt-8 border-t border-white/5 text-center">
+                <p class="text-xs text-gray-500 mb-1">Need urgent help?</p>
+                <div class="text-xl font-bold text-blue-400 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>+1 800 123 4567</span>
+                </div>
+                <p class="text-[10px] text-gray-600 mt-2">Available 9 AM - 6 PM</p>
+            </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <section class="flex-grow flex flex-col relative">
+            <!-- Messages Container -->
+            <div id="chatContainer" class="flex-grow overflow-y-auto p-6 space-y-4 bg-black/20">
+                <!-- Welcome Placeholder -->
+                <div id="placeholderState" class="h-full flex flex-col items-center justify-center text-gray-500">
+                    <i class="fa-regular fa-comments text-6xl mb-4 opacity-50"></i>
+                    <p>Select your role and click "Connect to Admin" to start.</p>
+                </div>
+            </div>
+
+            <!-- Upload Loading Indicator -->
+            <div id="uploadLoader"
+                class="hidden absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black/80 px-6 py-4 rounded-xl text-white z-50">
+                <i class="fa-solid fa-spinner fa-spin mr-2"></i> Uploading...
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 glass-panel border-t border-white/5 shrink-0">
+                <div class="max-w-4xl mx-auto flex gap-3 items-center">
+                    <!-- Attachment Buttons -->
+                    <div class="flex gap-1" id="attachButtons">
+                        <button onclick="triggerUpload('image')"
+                            class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-blue-400 transition flex items-center justify-center"
+                            title="Send Photo">
+                            <i class="fa-solid fa-image"></i>
+                        </button>
+                        <button onclick="triggerUpload('video')"
+                            class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-green-400 transition flex items-center justify-center"
+                            title="Send Video">
+                            <i class="fa-solid fa-video"></i>
+                        </button>
+                        <button onclick="triggerUpload('file')"
+                            class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-yellow-400 transition flex items-center justify-center"
+                            title="Send File">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                    </div>
+
+                    <!-- Hidden Inputs -->
+                    <input type="file" id="fileInput_image" accept="image/*" class="hidden"
+                        onchange="handleFileSelect(this, 'image')">
+                    <input type="file" id="fileInput_video" accept="video/*" class="hidden"
+                        onchange="handleFileSelect(this, 'video')">
+                    <input type="file" id="fileInput_file" class="hidden" onchange="handleFileSelect(this, 'file')">
+
+                    <input type="text" id="messageInput" class="flex-grow glass-input rounded-full px-5 py-3 text-sm"
+                        placeholder="Type your message here..." disabled onkeypress="handleEnter(event)">
+
+                    <button onclick="sendMessage()" id="btnSend"
+                        class="bg-blue-600 hover:bg-blue-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:5500/api";
+        let currentTicketId = null;
+        let currentUserId = null;
+        let currentUserRole = 'user';
+        let chatInterval = null;
+
+        // 1. Auto-Detect User from LocalStorage
+        function autoFillIdentity() {
+            const role = document.getElementById('roleSelect').value;
+            currentUserRole = role;
+            let storageKey = 'general_user_id';
+            let nameKey = 'general_username';
+
+            if (role === 'seller') { storageKey = 'seller_user_id'; nameKey = 'seller_username'; }
+            if (role === 'rental') { storageKey = 'rental_user_id'; nameKey = 'rental_username'; }
+            if (role === 'mechanic') { storageKey = 'mechanic_user_id'; nameKey = 'mechanic_username'; }
+
+            const uid = localStorage.getItem(storageKey);
+            const uname = localStorage.getItem(nameKey);
+
+            if (uid) {
+                currentUserId = uid;
+                if (uname) document.getElementById('userName').value = uname;
+            } else {
+                currentUserId = null;
+                document.getElementById('userName').value = '';
+            }
+        }
+
+        // 2. Start Ticket
+        async function startChat() {
+            const name = document.getElementById('userName').value;
+            const subject = document.getElementById('ticketSubject').value;
+
+            if (!name) return alert("Please enter your name.");
+
+            if (!currentUserId) currentUserId = Math.floor(Math.random() * 100000);
+
+            document.getElementById('btnStart').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Connecting...';
+            document.getElementById('btnStart').disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/support/create_ticket`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: currentUserId,
+                        role: currentUserRole,
+                        name: name,
+                        subject: subject
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    currentTicketId = data.ticket_id;
+                    enableChatInterface(data.ticket_id);
+                } else {
+                    alert("Error creating ticket: " + data.error);
+                    resetStartButton();
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Server Connection Error");
+                resetStartButton();
+            }
+        }
+
+        function resetStartButton() {
+            document.getElementById('btnStart').innerHTML = 'Connect to Admin';
+            document.getElementById('btnStart').disabled = false;
+        }
+
+        function enableChatInterface(ticketId) {
+            document.getElementById('placeholderState').classList.add('hidden');
+
+            // Enable Inputs
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('btnSend').disabled = false;
+
+            // UI Updates
+            document.getElementById('btnStart').classList.add('hidden');
+            document.getElementById('activeTicketInfo').classList.remove('hidden');
+            document.getElementById('ticketIdDisplay').innerText = `Ticket #${ticketId}`;
+
+            // Start Polling
+            fetchMessages();
+            chatInterval = setInterval(fetchMessages, 3000);
+        }
+
+        // 3. Fetch Messages
+        async function fetchMessages() {
+            if (!currentTicketId) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/support/messages?ticket_id=${currentTicketId}`);
+                const msgs = await res.json();
+                renderMessages(msgs);
+            } catch (e) { console.error("Polling error", e); }
+        }
+
+        function renderMessages(messages) {
+            const container = document.getElementById('chatContainer');
+            // Check if user is scrolled to bottom before updating to decide auto-scroll
+            const isScrolledToBottom = container.scrollHeight - container.clientHeight <= container.scrollTop + 50;
+
+            container.innerHTML = '';
+
+            if (messages.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 mt-10">Start the conversation...</div>';
+                return;
+            }
+
+            messages.forEach(msg => {
+                const isMe = (msg.sender_role === currentUserRole);
+                const isRight = isMe;
+
+                const div = document.createElement('div');
+                div.className = `flex w-full mb-3 ${isRight ? 'justify-end' : 'justify-start'}`;
+
+                let contentHtml = `<div class="leading-relaxed">${msg.message || ''}</div>`;
+
+                // Attachment Handling
+                if (msg.attachment_type === 'image' && msg.attachment_data) {
+                    contentHtml += `<img src="${msg.attachment_data}" class="mt-2 rounded-lg max-w-xs border border-white/10">`;
+                } else if (msg.attachment_type === 'video' && msg.attachment_data) {
+                    contentHtml += `<video controls src="${msg.attachment_data}" class="mt-2 rounded-lg max-w-xs border border-white/10"></video>`;
+                } else if (msg.attachment_type === 'file' && msg.attachment_data) {
+                    contentHtml += `<div class="mt-2 p-2 bg-black/20 rounded border border-white/10 flex items-center gap-2">
+                        <i class="fa-solid fa-file-lines text-yellow-400"></i>
+                        <span class="text-xs truncate max-w-[150px]">${msg.message.replace("Sent a file: ", "") || "File Attachment"}</span>
+                        <a href="${msg.attachment_data}" download class="ml-auto text-blue-300 hover:text-white"><i class="fa-solid fa-download"></i></a>
+                    </div>`;
+                }
+
+                div.innerHTML = `
+                    <div class="max-w-[80%] md:max-w-[60%] p-3 text-sm ${isRight ? 'chat-bubble-user' : 'chat-bubble-admin'} shadow-md">
+                        <div class="text-[10px] opacity-50 mb-1 font-bold uppercase tracking-wider">${msg.sender_role}</div>
+                        ${contentHtml}
+                        <div class="text-[9px] opacity-40 text-right mt-1">${new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            if (isScrolledToBottom) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // 4. Send Message
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text || !currentTicketId) return;
+
+            input.value = '';
+
+            try {
+                await fetch(`${API_BASE_URL}/support/send`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ticket_id: currentTicketId,
+                        sender_role: currentUserRole,
+                        message: text
+                    })
+                });
+                fetchMessages();
+            } catch (e) {
+                alert("Failed to send");
+            }
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // 5. File Upload Logic
+        function triggerUpload(type) {
+            if (!currentTicketId) {
+                alert("Please connect to an admin first.");
+                return;
+            }
+            document.getElementById(`fileInput_${type}`).click();
+        }
+
+        async function handleFileSelect(input, type) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+
+                // Size Check (Limit to 5MB for base64 safety)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("File is too large. Max 5MB allowed.");
+                    input.value = '';
+                    return;
+                }
+
+                document.getElementById('uploadLoader').classList.remove('hidden');
+
+                const reader = new FileReader();
+                reader.onload = async function (e) {
+                    const base64Data = e.target.result;
+                    const messageText = `Sent a ${type}: ${file.name}`;
+
+                    try {
+                        await fetch(`${API_BASE_URL}/support/send`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                ticket_id: currentTicketId,
+                                sender_role: currentUserRole,
+                                message: messageText,
+                                attachment_type: type,
+                                attachment_data: base64Data
+                            })
+                        });
+                        fetchMessages();
+                    } catch (err) {
+                        alert("Upload failed.");
+                    } finally {
+                        document.getElementById('uploadLoader').classList.add('hidden');
+                        input.value = ''; // Reset input
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        window.onload = function () {
+            // Handle URL params for default role
+            const urlParams = new URLSearchParams(window.location.search);
+            const roleParam = urlParams.get('role');
+            if (roleParam) {
+                const select = document.getElementById('roleSelect');
+                // Verify value exists in options to avoid errors
+                if (select.querySelector(`option[value="${roleParam}"]`)) {
+                    select.value = roleParam;
+                }
+            } else {
+                // DEFAULT TO USER IF NO PARAM IS PRESENT
+                document.getElementById('roleSelect').value = 'user';
+            }
+            autoFillIdentity();
+        };
+    </script>
+    <script src="theme.js"></script>
+</body>
+
+</html>

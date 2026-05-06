@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentalPro - Partner Portal</title>
+    <!-- Preconnect for fast DNS lookup -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://unpkg.com">
+    <!-- Google Fonts: display=swap prevents invisible text during load -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <!-- Local compiled CSS: loads instantly from disk -->
+    <link href="tailwind.css" rel="stylesheet">
+    <!-- Font Awesome: non-blocking load -->
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"></noscript>
+    <!-- Chart.js & Leaflet: fully deferred/non-blocking -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></noscript>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+    <style>
+        /* --- PAGE LOADING SPINNER --- */
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+
+        #page-loader.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 56px;
+            height: 56px;
+            border: 4px solid rgba(167, 139, 250, 0.15);
+            border-top-color: #a78bfa;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* -------------------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        .glass-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bg-fixed-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            filter: brightness(0.3) blur(2px);
+        }
+
+        .glass-nav {
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .glass-input {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .glass-input:focus {
+            border-color: #a855f7;
+            outline: none;
+        }
+
+        .glass-input option {
+            background: #0f172a;
+            color: white;
+        }
+
+        .glass-input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .dash-nav-btn {
+            position: relative;
+        }
+
+        .dash-nav-btn::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #c084fc;
+            transition: width 0.3s;
+        }
+
+        .dash-nav-btn.active::after {
+            width: 100%;
+        }
+
+        .dash-nav-btn.active {
+            color: #c084fc;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+    <!-- Page Loader: renders instantly, removed when JS initializes -->
+    <div id="page-loader">
+        <div class="loader-ring"></div>
+        <p style="color:#a78bfa;font-size:12px;margin-top:14px;font-weight:600;letter-spacing:0.05em;">LOADING...</p>
+    </div>
+
+    <div class="bg-fixed-layer">
+    </div>
+
+    <!-- AUTH VIEW -->
+    <div id="auth-view" class="glass-wrapper flex items-center justify-center min-h-screen">
+        <nav class="glass-nav px-6 py-4 flex justify-between items-center fixed top-0 w-full z-50">
+            <div class="flex items-center gap-2">
+                <div class="bg-purple-600 text-white p-2 rounded-lg shadow-lg shadow-purple-600/30"><i
+                        class="fa-solid fa-car-side"></i></div>
+                <h1 class="text-xl font-bold text-white tracking-wide">Rental<span class="text-purple-400">Pro</span>
+                </h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Premium Theme Toggle Pill -->
+                <div class="relative" title="Switch Theme">
+                    <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                        <div class="theme-toggle-stars">
+                            <span></span><span style="width:3px;height:3px"></span><span></span>
+                        </div>
+                        <div class="theme-toggle-sun">☀</div>
+                        <div class="theme-toggle-knob">
+                            <i class="fa-solid fa-moon theme-icon"></i>
+                        </div>
+                    </button>
+                </div>
+                <button onclick="openModal('login')"
+                    class="text-gray-300 hover:text-white font-medium text-sm transition">Login</button>
+                <button onclick="openModal('signup')"
+                    class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-lg shadow-purple-600/30 transition transform hover:scale-105">List
+                    Your Car</button>
+                <a href="index.html" class="text-sm text-gray-400 hover:text-white ml-2 transition"><i
+                        class="fa-solid fa-house"></i> Home</a>
+            </div>
+        </nav>
+
+        <main class="flex-grow flex items-center justify-center p-6 relative z-10 w-full mt-16">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight drop-shadow-lg">
+                    Turn Your Car Into <br><span class="text-purple-400">Cash</span>
+                </h1>
+                <p class="text-lg text-gray-200 mt-4 max-w-lg mx-auto">
+                    Manage your rental fleet, get bookings, and earn passive income.
+                </p>
+                <button onclick="openModal('signup')"
+                    class="mt-8 bg-white text-gray-900 px-8 py-4 rounded-full font-bold text-lg shadow-xl hover:scale-105 transition transform flex items-center gap-2 mx-auto">Start
+                    Earning <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </main>
+
+        <!-- LANDING FOOTER -->
+        <footer class="backdrop-blur-md border-t border-white/5 py-8 px-6 mt-auto relative z-10 w-full">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-gray-400 text-sm">
+                    &copy; 2024 RentalPro Inc. Partner Ecosystem.
+                </div>
+                <div class="flex gap-6">
+                    <a href="index.html" class="text-gray-400 hover:text-white text-sm transition">Home</a>
+                    <a href="about.html" class="text-gray-400 hover:text-white text-sm transition">About</a>
+                    <a href="support.html" class="text-gray-400 hover:text-white text-sm transition">Support</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- FLOATING ACTION BUTTONS (Landing) -->
+        <div class="fixed bottom-6 right-6 flex flex-col gap-4 z-50">
+            <button onclick="openModal('signup')"
+                class="w-14 h-14 bg-purple-600 hover:bg-purple-700 rounded-full flex items-center justify-center text-white shadow-lg shadow-purple-600/30 transition transform hover:scale-110 animate-bounce group relative">
+                <i class="fa-solid fa-user-plus text-xl"></i>
+                <span
+                    class="absolute right-full mr-3 bg-black/80 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">Join
+                    Now</span>
+            </button>
+        </div>
+
+        <div id="auth-modal"
+            class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="glass-card w-full max-w-md p-8 relative">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-white/60 hover:text-white"><i
+                        class="fa-solid fa-xmark text-2xl"></i></button>
+                <div id="auth-content">
+                    <h2 id="modal-title" class="text-3xl font-bold text-center mb-2 text-white">Partner Login</h2>
+                    <form id="form-login" onsubmit="handleLogin(event)" class="space-y-5">
+                        <input type="text" id="loginContact" required placeholder="Email or Mobile"
+                            class="glass-input w-full p-3 rounded-xl">
+                        <input type="password" id="loginPass" required placeholder="Password"
+                            class="glass-input w-full p-3 rounded-xl">
+                        <button
+                            class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition shadow-lg">Login</button>
+                        <p class="text-center text-sm text-white/60">New? <a onclick="switchMode('signup')"
+                                class="text-purple-400 font-bold cursor-pointer hover:text-white">Register</a></p>
+                    </form>
+                    <form id="form-signup" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+                        <input type="text" id="regName" placeholder="Full Name"
+                            class="glass-input w-full p-3 rounded-xl" required>
+                        <input type="email" id="regEmail" placeholder="Email" class="glass-input w-full p-3 rounded-xl"
+                            required>
+                        <input type="text" id="regContact" placeholder="Mobile"
+                            class="glass-input w-full p-3 rounded-xl"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                        <input type="password" id="regPass" placeholder="Password"
+                            class="glass-input w-full p-3 rounded-xl" required>
+                        <input type="password" id="regConfirmPass" placeholder="Confirm Password"
+                            class="glass-input w-full p-3 rounded-xl" required>
+                        <button
+                            class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition shadow-lg">Create
+                            Account</button>
+                        <p class="text-center text-sm text-white/60">Registered? <a onclick="switchMode('login')"
+                                class="text-purple-400 font-bold cursor-pointer hover:text-white">Login</a></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-view" class="min-h-screen flex flex-col hidden relative z-10 glass-wrapper">
+        <nav class="glass-nav px-6 py-4 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto w-full flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-purple-600 text-white p-2 rounded-lg"><i class="fa-solid fa-key text-xl"></i></div>
+                    <div>
+                        <h1 class="text-xl font-bold leading-none text-white">Rental<span
+                                class="text-purple-400">Pro</span></h1>
+                        <span class="text-xs text-gray-400" id="agency-name-display">Fleet Manager</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="flex gap-4">
+                        <button onclick="switchDashTab('home')"
+                            class="dash-nav-btn active text-sm font-medium text-gray-300 hover:text-white pb-1"
+                            id="btn-home">Overview</button>
+                        <button onclick="switchDashTab('bookings')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white pb-1"
+                            id="btn-bookings">Bookings</button>
+                        <button onclick="switchDashTab('fleet')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white pb-1"
+                            id="btn-fleet">My Fleet</button>
+                        <button onclick="switchDashTab('reviews')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white pb-1"
+                            id="btn-reviews">Reviews</button>
+                        <button onclick="switchDashTab('profile')"
+                            class="dash-nav-btn text-sm font-medium text-gray-300 hover:text-white pb-1"
+                            id="btn-profile">Profile</button>
+                    </div>
+                    <div class="relative ml-2 mr-2" title="Switch Theme">
+                        <button onclick="toggleTheme()" class="theme-toggle-pill" aria-label="Toggle dark/light mode">
+                            <div class="theme-toggle-stars">
+                                <span></span><span style="width:3px;height:3px"></span><span></span>
+                            </div>
+                            <div class="theme-toggle-sun">☀</div>
+                            <div class="theme-toggle-knob">
+                                <i class="fa-solid fa-moon theme-icon"></i>
+                            </div>
+                        </button>
+                    </div>
+                    <button onclick="handleLogout()" class="text-gray-400 hover:text-white"><i
+                            class="fa-solid fa-power-off"></i></button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto w-full p-6 flex-grow">
+            <!-- TAB 1: OVERVIEW -->
+            <div id="tab-home" class="dash-tab fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-card p-6">
+                        <p class="text-purple-200 text-sm mb-1">Total Vehicles</p>
+                        <h2 class="text-4xl font-bold text-white" id="stat-total">0</h2>
+                    </div>
+                    <div class="glass-card p-6">
+                        <p class="text-green-200 text-sm mb-1">Available</p>
+                        <h2 class="text-4xl font-bold text-white" id="stat-avail">0</h2>
+                    </div>
+                    <div class="glass-card p-6">
+                        <p class="text-yellow-200 text-sm mb-1">Active Rentals</p>
+                        <h2 class="text-4xl font-bold text-white" id="stat-active-rentals">0</h2>
+                    </div>
+                    <div class="glass-card p-6">
+                        <p class="text-blue-200 text-sm mb-1">Avg Rating</p>
+                        <h2 class="text-4xl font-bold text-yellow-400" id="stat-rating">0.0</h2>
+                    </div>
+                </div>
+                <div class="glass-card p-6">
+                    <h3 class="font-bold text-white mb-4">Earnings Overview</h3>
+                    <div class="h-64"><canvas id="rentalChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: BOOKINGS -->
+            <div id="tab-bookings" class="dash-tab hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white">Rental Bookings</h2>
+                    <button onclick="fetchRentalBookings()"
+                        class="text-sm bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white transition"><i
+                            class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Column 1: New Requests -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <h3 class="text-yellow-400 text-sm font-bold uppercase tracking-wider mb-2">New Requests</h3>
+                        <div id="booking-requests-list" class="space-y-3">
+                            <div class="text-center text-gray-500 py-4">No pending requests</div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Active Rentals -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <h3 class="text-green-400 text-sm font-bold uppercase tracking-wider mb-2">Active Rentals</h3>
+                        <div id="active-rentals-list" class="space-y-3">
+                            <div class="text-center text-gray-500 py-4">No active rentals</div>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: History -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <h3 class="text-gray-400 text-sm font-bold uppercase tracking-wider mb-2">History</h3>
+                        <div class="bg-black/20 rounded-xl overflow-hidden">
+                            <table class="w-full text-left text-xs">
+                                <tbody id="rental-history-list" class="divide-y divide-white/5 text-gray-400">
+                                    <tr>
+                                        <td class="p-4 text-center">No history yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: MY FLEET -->
+            <div id="tab-fleet" class="dash-tab hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white">My Vehicles</h2>
+                    <button onclick="openAddVehicleModal()"
+                        class="bg-purple-600 hover:bg-purple-500 text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add Vehicle
+                    </button>
+                </div>
+                <div id="fleet-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="col-span-full text-center py-20 text-gray-500">
+                        <p>Loading your fleet...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: REVIEWS (NEW) -->
+            <div id="tab-reviews" class="dash-tab hidden fade-in">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-white">Client Reviews</h2>
+                    <div class="glass-card px-4 py-2 flex items-center gap-2">
+                        <span class="text-gray-400 text-sm">Overall:</span>
+                        <span class="text-yellow-400 font-bold text-lg" id="overall-review-rating">0.0</span>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                    </div>
+                </div>
+                <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="col-span-full text-center py-10 text-gray-500">Loading reviews...</div>
+                </div>
+            </div>
+
+            <!-- TAB 5: PROFILE -->
+            <div id="tab-profile" class="dash-tab hidden fade-in">
+                <div class="max-w-4xl mx-auto glass-card p-8">
+                    <h2 class="text-2xl font-bold text-white mb-6">Agency Settings</h2>
+
+                    <form id="profile-form" onsubmit="saveProfile(event)" class="space-y-6">
+                        <input type="hidden" id="profLat">
+                        <input type="hidden" id="profLng">
+
+                        <!-- Agency Image Upload Section -->
+                        <div class="flex flex-col items-center mb-8 bg-white/5 p-6 rounded-xl border border-white/10">
+                            <label class="text-xs font-bold text-gray-400 uppercase mb-4 w-full text-left">Agency Image
+                                / Logo</label>
+                            <div class="relative group cursor-pointer"
+                                onclick="document.getElementById('profImgInput').click()">
+                                <div
+                                    class="w-32 h-32 rounded-full overflow-hidden border-4 border-purple-500/30 bg-gray-800 relative shadow-xl">
+                                    <img id="profImgPreview" src="https://via.placeholder.com/150?text=Upload"
+                                        class="w-full h-full object-cover">
+                                    <div id="profImgOverlay"
+                                        class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition hidden">
+                                        <i class="fa-solid fa-camera text-white text-2xl"></i>
+                                    </div>
+                                </div>
+                                <input type="file" id="profImgInput" class="hidden" accept="image/*"
+                                    onchange="handleAgencyImage(this)" disabled>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2">Click to update agency logo</p>
+                        </div>
+
+                        <!-- Main Info -->
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 uppercase">Agency Name</label>
+                            <input type="text" id="profAgency" class="glass-input w-full p-3 rounded-xl mt-1" disabled>
+                        </div>
+
+                        <!-- Location Section -->
+                        <div class="bg-white/5 p-6 rounded-xl border border-white/10">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-bold text-white"><i
+                                        class="fa-solid fa-location-dot text-purple-400 mr-2"></i> Location Details</h3>
+                                <button type="button" onclick="detectLocation()"
+                                    class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition"
+                                    id="btn-detect-loc" disabled>
+                                    <i class="fa-solid fa-location-crosshairs"></i> Detect Live Location
+                                </button>
+                            </div>
+
+                            <p class="text-xs text-gray-400 mb-3">You can also type your location manually to update the
+                                map.</p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                <div>
+                                    <label class="text-xs font-bold text-gray-400 uppercase">State</label>
+                                    <input type="text" id="profState" class="glass-input w-full p-3 rounded-xl mt-1"
+                                        onblur="updateMapFromFields()" disabled>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-400 uppercase">District</label>
+                                    <input type="text" id="profDistrict" class="glass-input w-full p-3 rounded-xl mt-1"
+                                        onblur="updateMapFromFields()" disabled>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-400 uppercase">City</label>
+                                    <input type="text" id="profCity" class="glass-input w-full p-3 rounded-xl mt-1"
+                                        onblur="updateMapFromFields()" disabled>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="text-xs font-bold text-gray-400 uppercase">Full Address</label>
+                                <textarea id="profAddress" class="glass-input w-full p-3 rounded-xl mt-1" rows="2"
+                                    disabled></textarea>
+                            </div>
+
+                            <!-- Map Container -->
+                            <div
+                                class="w-full h-64 bg-gray-800 rounded-xl overflow-hidden border border-white/20 relative">
+                                <div id="agency-map" class="w-full h-full z-10"></div>
+                                <div
+                                    class="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded z-20 pointer-events-none">
+                                    Pin shows selected location</div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-4 gap-3">
+                            <button type="button" id="btn-edit-profile" onclick="enableEdit()"
+                                class="bg-white/10 hover:bg-white/20 text-white px-6 py-2.5 rounded-xl font-bold border border-white/10 transition">Edit
+                                Details</button>
+                            <button type="submit" id="btn-save-profile"
+                                class="hidden bg-green-600 hover:bg-green-500 text-white px-6 py-2.5 rounded-xl font-bold transition shadow-lg">Save
+                                Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="border-t border-white/5 py-12 px-6 relative z-10 w-full mt-auto">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-10">
+                <div class="text-center md:text-left md:w-1/3">
+                    <div class="flex items-center gap-2 mb-4 justify-center md:justify-start">
+                        <div
+                            class="bg-gradient-to-tr from-purple-600 to-indigo-500 text-white p-2 rounded-lg shadow-lg shadow-purple-500/20">
+                            <i class="fa-solid fa-car-side"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white">Rental<span class="text-purple-400">Pro</span></h2>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed">&copy; 2024 RentalPro Inc.<br>Connecting you to the
+                        best rental management tools.</p>
+                    <div class="flex gap-4 mt-6 justify-center md:justify-start">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i
+                                class="fa-brands fa-twitter text-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i
+                                class="fa-brands fa-facebook text-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i
+                                class="fa-brands fa-instagram text-lg"></i></a>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center md:justify-end gap-12 md:w-2/3">
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Company</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="about.html" class="hover:text-purple-400 transition font-medium">About Us</a>
+                            </li>
+                            <li><a href="support.html?role=rental"
+                                    class="hover:text-purple-400 transition font-medium">Support Center</a></li>
+                            <li><a href="privacy.html" class="hover:text-purple-400 transition font-medium">Privacy
+                                    Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold mb-4">Partner Portals</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="seller.html" class="hover:text-purple-400 transition">Seller Dashboard</a></li>
+                            <li><a href="mechanic.html" class="hover:text-purple-400 transition">Mechanic Dashboard</a>
+                            </li>
+                            <li><a href="rental.html" class="hover:text-purple-400 transition">Rental Dashboard</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- FLOATING ACTION BUTTONS -->
+        <div class="fixed bottom-6 right-6 flex flex-col gap-4 z-50">
+            <a href="support.html?role=rental"
+                class="w-14 h-14 bg-emerald-500 hover:bg-emerald-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 transition transform hover:scale-110 group relative">
+                <i class="fa-solid fa-comments text-2xl"></i>
+                <span
+                    class="absolute right-full mr-3 bg-black/80 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">Live
+                    Chat</span>
+                <span
+                    class="absolute top-0 right-0 w-3 h-3 bg-red-500 border-2 border-emerald-500 rounded-full animate-ping"></span>
+            </a>
+            <button
+                class="w-14 h-14 bg-red-600 hover:bg-red-700 rounded-full flex items-center justify-center text-white shadow-lg shadow-red-600/30 transition transform hover:scale-110 animate-pulse group relative">
+                <i class="fa-solid fa-tower-broadcast text-2xl"></i>
+                <span
+                    class="absolute right-full mr-3 bg-black/80 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">Emergency
+                    SOS</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- VEHICLE MODAL -->
+    <div id="add-vehicle-modal"
+        class="fixed inset-0 z-[150] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 fade-in">
+        <div class="glass-card w-full max-w-2xl p-0 relative overflow-hidden">
+            <div class="bg-purple-600/20 px-6 py-4 border-b border-white/10 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2" id="modal-title-vehicle"><i
+                        class="fa-solid fa-car"></i> Add New Vehicle</h2>
+                <button onclick="closeAddVehicleModal()" class="text-white/60 hover:text-white transition"><i
+                        class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <form id="vehicle-form" onsubmit="handleAddVehicle(event)" class="space-y-5">
+                    <div class="grid grid-cols-2 gap-5">
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Category</label><select
+                                id="vType" class="glass-input w-full p-3 rounded-lg" required>
+                                <option value="Car" class="text-black">Car</option>
+                                <option value="Bike" class="text-black">Bike / Scooter</option>
+                                <option value="Bus" class="text-black">Bus / Van</option>
+                            </select></div>
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Model
+                                Name</label><input type="text" id="vModel" class="glass-input w-full p-3 rounded-lg"
+                                required></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-5">
+                        <div><label
+                                class="block text-xs font-bold text-gray-400 uppercase mb-1">Registration</label><input
+                                type="text" id="vPlate" class="glass-input w-full p-3 rounded-lg uppercase" required>
+                        </div>
+                        <div><label class="block text-xs font-bold text-gray-400 uppercase mb-1">Rate / Day
+                                (₹)</label><input type="number" id="vRate"
+                                class="glass-input w-full p-3 pl-8 rounded-lg" required></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 bg-white/5 p-3 rounded-lg border border-white/10">
+                        <div><label class="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Fuel</label><select
+                                id="vFuel" class="glass-input w-full p-2 rounded text-sm">
+                                <option class="text-black">Petrol</option>
+                                <option class="text-black">Diesel</option>
+                                <option class="text-black">Electric</option>
+                                <option class="text-black">CNG</option>
+                            </select></div>
+                        <div><label class="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Gear</label><select
+                                id="vTrans" class="glass-input w-full p-2 rounded text-sm">
+                                <option class="text-black">Manual</option>
+                                <option class="text-black">Automatic</option>
+                            </select></div>
+                        <div><label class="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Seats</label><input
+                                type="number" id="vSeats" value="4" class="glass-input w-full p-2 rounded text-sm">
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center justify-center border-2 border-dashed border-white/20 rounded-xl p-4 hover:bg-white/5 transition cursor-pointer relative group"
+                        onclick="document.getElementById('vImg').click()">
+                        <input type="file" id="vImg" class="hidden" accept="image/*"
+                            onchange="handleImagePreview(this)">
+                        <div id="upload-placeholder" class="text-center"><i
+                                class="fa-solid fa-cloud-arrow-up text-3xl text-purple-400 mb-2"></i>
+                            <p class="text-xs text-gray-400">Click to upload photo</p>
+                        </div>
+                        <img id="v-preview" class="hidden w-full h-40 object-cover rounded-lg shadow-lg">
+                    </div>
+                    <button id="btn-submit-vehicle"
+                        class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-2">Add
+                        Vehicle to Fleet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:5500/api";
+        let tempBase64 = "";
+        let agencyImageBase64 = null;
+        let currentFleetData = [];
+        let isEditing = false;
+        let editingId = null;
+        let agencyMap = null;
+        let agencyMarker = null;
+
+        // --- MAP FUNCTIONS ---
+        function initMap(lat, lng) {
+            if (agencyMap) {
+                agencyMap.setView([lat, lng], 13);
+                if (agencyMarker) agencyMarker.setLatLng([lat, lng]);
+                else agencyMarker = L.marker([lat, lng]).addTo(agencyMap);
+                return;
+            }
+            setTimeout(() => {
+                agencyMap = L.map('agency-map').setView([lat, lng], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(agencyMap);
+                agencyMarker = L.marker([lat, lng]).addTo(agencyMap);
+                agencyMap.on('click', async function (e) {
+                    if (document.getElementById('profCity').disabled) return;
+                    const { lat, lng } = e.latlng;
+                    agencyMarker.setLatLng([lat, lng]);
+                    document.getElementById('profLat').value = lat;
+                    document.getElementById('profLng').value = lng;
+                    await fillAddressFromCoords(lat, lng);
+                });
+            }, 500);
+        }
+
+        async function detectLocation() {
+            if (!navigator.geolocation) { alert("Geolocation not supported"); return; }
+            const btn = document.getElementById('btn-detect-loc');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Detecting...';
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                document.getElementById('profLat').value = lat;
+                document.getElementById('profLng').value = lng;
+                initMap(lat, lng);
+                await fillAddressFromCoords(lat, lng);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, (err) => {
+                alert("Location access denied. Please type manually.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        async function fillAddressFromCoords(lat, lng) {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                const data = await res.json();
+                if (data.address) {
+                    const district = data.address.state_district || data.address.district || data.address.county || '';
+                    const city = data.address.city || data.address.town || data.address.village || data.address.municipality || '';
+                    const state = data.address.state || '';
+                    document.getElementById('profCity').value = city;
+                    document.getElementById('profState').value = state;
+                    document.getElementById('profDistrict').value = district;
+                    document.getElementById('profAddress').value = data.display_name || '';
+                }
+            } catch (e) { console.error("Geocoding error", e); }
+        }
+
+        async function updateMapFromFields() {
+            if (document.getElementById('profCity').disabled) return;
+            const city = document.getElementById('profCity').value;
+            const state = document.getElementById('profState').value;
+            const district = document.getElementById('profDistrict').value;
+            if (city && state) {
+                const query = `${city}, ${district}, ${state}`;
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
+                    const data = await res.json();
+                    if (data && data.length > 0) {
+                        const lat = parseFloat(data[0].lat);
+                        const lng = parseFloat(data[0].lon);
+                        document.getElementById('profLat').value = lat;
+                        document.getElementById('profLng').value = lng;
+                        initMap(lat, lng);
+                    }
+                } catch (e) { console.error("Search error", e); }
+            }
+        }
+
+        // --- AUTH ---
+        function openModal(t) { document.getElementById('auth-modal').classList.remove('hidden'); switchMode(t); }
+        function closeModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        function switchMode(type) {
+            document.getElementById('form-login').classList.toggle('hidden', type !== 'login');
+            document.getElementById('form-signup').classList.toggle('hidden', type !== 'signup');
+            document.getElementById('modal-title').innerText = type === 'login' ? "Partner Login" : "Join Network";
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const contact = document.getElementById('loginContact').value, password = document.getElementById('loginPass').value;
+            try {
+                const res = await fetch(`${API_BASE_URL}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact, password, role: 'rental' }) });
+                const result = await res.json();
+                if (res.ok && result.role === 'rental') {
+                    localStorage.setItem('rental_user_id', result.user_id);
+                    document.getElementById('auth-view').classList.add('hidden'); document.getElementById('dashboard-view').classList.remove('hidden');
+                    switchDashTab('home'); fetchFleet();
+                } else { alert("Login Failed: " + (result.error || "Invalid Role")); }
+            } catch { alert("Server Error"); }
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const n = document.getElementById('regName').value, em = document.getElementById('regEmail').value, c = document.getElementById('regContact').value, p = document.getElementById('regPass').value, cp = document.getElementById('regConfirmPass').value;
+            if (p !== cp) { alert("Passwords do not match!"); return; }
+            try {
+                const res = await fetch(`${API_BASE_URL}/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n, email: em, contact: c, password: p, role: 'rental' }) });
+                if (res.ok) { alert("Account Created! Login now."); switchMode('login'); } else { alert("Error registering."); }
+            } catch { alert("Network Error"); }
+        }
+
+        function switchDashTab(tab) {
+            document.querySelectorAll('.dash-tab').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.dash-nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.getElementById('btn-' + tab).classList.add('active');
+
+            if (tab === 'profile') {
+                fetchProfile();
+                setTimeout(() => { if (agencyMap) agencyMap.invalidateSize(); }, 200);
+            }
+            if (tab === 'fleet') fetchFleet();
+            if (tab === 'bookings') fetchRentalBookings();
+            if (tab === 'reviews') fetchReviews();
+            if (tab === 'home') fetchDashboardStats();
+        }
+
+        // --- DASHBOARD STATS ---
+        async function fetchDashboardStats() {
+            const uid = localStorage.getItem('rental_user_id');
+            document.getElementById('agency-name-display').innerText = localStorage.getItem('rental_user_name') || 'Partner';
+            try {
+                // Vehicles
+                const vRes = await fetch(`${API_BASE_URL}/rental/vehicles?partner_id=${uid}`);
+                const vehicles = await vRes.json();
+                document.getElementById('stat-total').innerText = Array.isArray(vehicles) ? vehicles.length : 0;
+                document.getElementById('stat-avail').innerText = Array.isArray(vehicles) ? vehicles.filter(v => v.status === 'Available').length : 0;
+
+                // Active Rentals
+                const bRes = await fetch(`${API_BASE_URL}/rental/bookings?partner_id=${uid}`);
+                const bookings = await bRes.json();
+                const active = Array.isArray(bookings) ? bookings.filter(b => b.status === 'Confirmed' || b.status === 'Approved').length : 0;
+                document.getElementById('stat-active-rentals').innerText = active;
+
+                // Reviews
+                const rRes = await fetch(`${API_BASE_URL}/rental/reviews?partner_id=${uid}`);
+                const rData = await rRes.json();
+                document.getElementById('stat-rating').innerText = rData.average_rating || '0.0';
+            } catch (e) { console.error(e); }
+        }
+
+        // --- REVIEWS (NEW) ---
+        async function fetchReviews() {
+            const uid = localStorage.getItem('rental_user_id');
+            const grid = document.getElementById('reviews-grid');
+            const overallDisplay = document.getElementById('overall-review-rating');
+
+            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Loading reviews...</div>';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/rental/reviews?partner_id=${uid}`);
+                const data = await res.json();
+
+                overallDisplay.innerText = data.average_rating || "0.0";
+
+                if (!data.reviews || data.reviews.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center py-20 bg-white/5 rounded-xl border border-dashed border-white/10 text-gray-400">No reviews received yet.</div>';
+                    return;
+                }
+
+                grid.innerHTML = data.reviews.map(r => `
+                    <div class="glass-card p-5 relative">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold text-sm">
+                                    ${(r.user_name || 'A').charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-sm">${r.user_name || 'Anonymous'}</h4>
+                                    <p class="text-[10px] text-gray-400">For: <span class="text-purple-300">${r.vehicle_name || 'Vehicle'}</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded text-xs text-yellow-400 font-bold border border-white/10">
+                                <span>${r.rating}.0</span> <i class="fa-solid fa-star text-[10px]"></i>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed italic">"${r.comment}"</p>
+                        <div class="mt-4 pt-3 border-t border-white/5 text-[10px] text-gray-500 flex justify-between">
+                            <span>Verified Customer</span>
+                            <span>${new Date(r.created_at).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error(error);
+                grid.innerHTML = '<div class="col-span-full text-center text-red-400">Failed to load reviews.</div>';
+            }
+        }
+
+        // --- BOOKING MANAGEMENT ---
+        async function fetchRentalBookings() {
+            const pid = localStorage.getItem('rental_user_id');
+            if (!pid) return;
+
+            const pendingList = document.getElementById('booking-requests-list');
+            const activeList = document.getElementById('active-rentals-list');
+            const historyList = document.getElementById('rental-history-list');
+            pendingList.innerHTML = activeList.innerHTML = historyList.innerHTML = '<div class="text-center text-gray-500 py-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</div>';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/rental/bookings?partner_id=${pid}&_t=${Date.now()}`);
+                if (!res.ok) throw new Error("Fetch failed");
+                const data = await res.json();
+
+                pendingList.innerHTML = ''; activeList.innerHTML = ''; historyList.innerHTML = '';
+                let pendingCount = 0, activeCount = 0, historyCount = 0;
+
+                (data || []).forEach(b => {
+                    const dateStr = new Date(b.start_date).toLocaleDateString();
+
+                    if (b.status === 'Confirmed' || b.status === 'Pending') {
+                        pendingCount++;
+                        pendingList.innerHTML += `
+                        <div class="bg-white/5 p-4 rounded-xl border-l-4 border-yellow-500">
+                            <div class="flex justify-between items-start mb-2">
+                                <div><h4 class="font-bold text-white text-sm">${b.vehicle_model}</h4><p class="text-xs text-gray-400">${b.user_name}</p></div>
+                                <span class="bg-yellow-500/20 text-yellow-500 text-[10px] font-bold px-2 py-1 rounded">NEW</span>
+                            </div>
+                            <div class="text-xs text-gray-300 mb-3 space-y-1"><p><i class="fa-regular fa-calendar text-gray-500 mr-2"></i> ${dateStr} (${b.days} Days)</p><p><i class="fa-solid fa-phone text-gray-500 mr-2"></i> ${b.user_phone}</p></div>
+                            <div class="mt-4 flex gap-2">
+                            <button onclick="updateBookingStatus(${b.id}, 'Approved')" class="flex-1 bg-green-500/20 text-green-400 py-2 rounded-lg text-xs font-bold hover:bg-green-500/40 transition">Accept</button>
+                            <button onclick="updateBookingStatus(${b.id}, 'Rejected')" class="flex-1 bg-red-500/20 text-red-400 py-2 rounded-lg text-xs font-bold hover:bg-red-500/40 transition">Reject</button>
+                        </div></div>
+                        </div>`;
+                    } else if (b.status === 'Approved') {
+                        activeCount++;
+                        activeList.innerHTML += `
+                        <div class="bg-white/5 p-4 rounded-xl border-l-4 border-green-500">
+                            <div class="flex justify-between items-start mb-2">
+                                <div><h4 class="font-bold text-white text-sm">${b.vehicle_model}</h4><p class="text-xs text-gray-400">Renter: ${b.user_name}</p></div>
+                                <a href="tel:${b.user_phone}" class="bg-green-500/20 text-green-400 p-2 rounded-full hover:bg-green-500/40 transition"><i class="fa-solid fa-phone text-xs"></i></a>
+                            </div>
+                            <div class="text-xs text-gray-300 mb-3"><p class="mb-1"><i class="fa-regular fa-clock text-gray-500 mr-2"></i> Picked: ${dateStr}</p><p><i class="fa-solid fa-indian-rupee-sign text-gray-500 mr-2"></i> Total: ₹${b.total_amount}</p></div>
+                            <button onclick="updateBookingStatus(${b.id}, 'Completed')" class="w-full bg-white/10 hover:bg-blue-600 hover:text-white text-gray-300 text-xs font-bold py-2 rounded transition border border-white/10">Mark Completed / Returned</button>
+                        </div>`;
+                    } else {
+                        historyCount++;
+                        let statusColor = b.status === 'Completed' ? 'text-green-400' : 'text-red-400';
+                        historyList.innerHTML += `
+                        <tr class="hover:bg-white/5"><td class="p-3"><p class="font-bold text-white">${b.vehicle_model}</p><p class="text-[10px] text-gray-500">${dateStr}</p></td><td class="p-3 text-right"><span class="text-xs font-bold ${statusColor}">${b.status}</span><p class="text-[10px] text-gray-500">₹${b.total_amount}</p></td></tr>`;
+                    }
+                });
+
+                if (pendingCount === 0) pendingList.innerHTML = '<div class="text-center text-gray-600 text-sm py-4">No new requests</div>';
+                if (activeCount === 0) activeList.innerHTML = '<div class="text-center text-gray-600 text-sm py-4">No active rentals</div>';
+                if (historyCount === 0) historyList.innerHTML = '<tr><td class="p-4 text-center">No history yet.</td></tr>';
+            } catch (e) { console.error(e); }
+        }
+
+        async function updateBookingStatus(id, status) {
+            if (!confirm(`Mark this booking as ${status}? An email will be sent to the customer.`)) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/rental/booking/status`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_id: id, status: status }) });
+                if (res.ok) { alert(`Booking Marked as ${status}`); fetchRentalBookings(); fetchDashboardStats(); } else { alert("Failed to update status"); }
+            } catch (e) { alert("Server connection error"); }
+        }
+
+        // --- FLEET MANAGEMENT ---
+        function openAddVehicleModal() {
+            document.getElementById('add-vehicle-modal').classList.remove('hidden');
+            document.getElementById('vehicle-form').reset();
+            tempBase64 = ""; isEditing = false; editingId = null;
+            document.getElementById('modal-title-vehicle').innerHTML = '<i class="fa-solid fa-car"></i> Add New Vehicle';
+            document.getElementById('btn-submit-vehicle').innerText = "Add Vehicle to Fleet";
+            document.getElementById('btn-submit-vehicle').classList.remove('hidden');
+            document.getElementById('v-preview').classList.add('hidden');
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.querySelectorAll('#vehicle-form input, #vehicle-form select').forEach(el => el.disabled = false);
+        }
+
+        function editVehicle(id) {
+            const v = currentFleetData.find(item => item.id === id);
+            if (!v) return;
+            openAddVehicleModal(); isEditing = true; editingId = id;
+            document.getElementById('modal-title-vehicle').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Vehicle';
+            document.getElementById('btn-submit-vehicle').innerText = "Update Vehicle";
+            document.getElementById('vType').value = v.vehicle_type;
+            document.getElementById('vModel').value = v.model;
+            document.getElementById('vPlate').value = v.number_plate;
+            document.getElementById('vRate').value = v.rate_per_day;
+            document.getElementById('vFuel').value = v.fuel_type;
+            document.getElementById('vTrans').value = v.transmission;
+            document.getElementById('vSeats').value = v.seats;
+            if (v.image) {
+                document.getElementById('v-preview').src = v.image;
+                document.getElementById('v-preview').classList.remove('hidden');
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                tempBase64 = v.image;
+            }
+        }
+
+        function viewVehicle(id) {
+            editVehicle(id);
+            document.getElementById('modal-title-vehicle').innerHTML = '<i class="fa-solid fa-eye"></i> View Vehicle Details';
+            document.getElementById('btn-submit-vehicle').classList.add('hidden');
+            document.querySelectorAll('#vehicle-form input, #vehicle-form select').forEach(el => el.disabled = true);
+        }
+
+        function closeAddVehicleModal() { document.getElementById('add-vehicle-modal').classList.add('hidden'); }
+
+        function handleImagePreview(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image(); img.src = e.target.result;
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                        const MAX_WIDTH = 500; const MAX_HEIGHT = 400;
+                        let width = img.width; let height = img.height;
+                        if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; } } else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; } }
+                        canvas.width = width; canvas.height = height; ctx.drawImage(img, 0, 0, width, height);
+                        tempBase64 = canvas.toDataURL('image/jpeg', 0.5);
+                        document.getElementById('v-preview').src = tempBase64;
+                        document.getElementById('v-preview').classList.remove('hidden');
+                        document.getElementById('upload-placeholder').classList.add('hidden');
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function handleAgencyImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const MAX_WIDTH = 300;
+                        const MAX_HEIGHT = 300;
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; } } else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; } }
+                        canvas.width = width; canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        agencyImageBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                        document.getElementById('profImgPreview').src = agencyImageBase64;
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function handleAddVehicle(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('rental_user_id');
+            if (!uid) return alert("Session Expired.");
+            if (!tempBase64 && !isEditing) return alert("Please upload a photo.");
+            const payload = {
+                partner_id: uid, vehicle_type: document.getElementById('vType').value, model: document.getElementById('vModel').value,
+                number_plate: document.getElementById('vPlate').value, rate_per_day: document.getElementById('vRate').value,
+                fuel_type: document.getElementById('vFuel').value, transmission: document.getElementById('vTrans').value,
+                seats: document.getElementById('vSeats').value, image: tempBase64
+            };
+            if (isEditing) payload.id = editingId;
+            const method = isEditing ? 'PUT' : 'POST';
+            try {
+                const res = await fetch(`${API_BASE_URL}/rental/vehicles`, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (res.ok) { alert(isEditing ? "Vehicle Updated!" : "Vehicle Added!"); closeAddVehicleModal(); fetchFleet(); } else { alert("Error"); }
+            } catch { alert("Server Error"); }
+        }
+
+        async function fetchFleet() {
+            const uid = localStorage.getItem('rental_user_id');
+            try {
+                const res = await fetch(`${API_BASE_URL}/rental/vehicles?partner_id=${uid}&_t=${Date.now()}`);
+                const data = await res.json();
+                currentFleetData = data;
+                const grid = document.getElementById('fleet-grid');
+                if (data.length === 0) { grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-10">No vehicles found.</div>`; return; }
+                grid.innerHTML = data.map(v => `
+                    <div class="glass-card overflow-hidden group hover:bg-white/10 transition duration-300 relative">
+                        <div class="absolute top-2 right-2 z-10 flex gap-2"><span class="bg-black/60 text-white text-[10px] px-2 py-1 rounded border border-white/10">${v.vehicle_type}</span></div>
+                        <div class="h-44 bg-gray-800 relative overflow-hidden">
+                            <img src="${v.image || 'https://via.placeholder.com/400'}" class="w-full h-full object-cover">
+                            <div class="absolute bottom-3 left-4"><h3 class="font-bold text-white text-lg">${v.model}</h3><p class="text-xs text-gray-400 uppercase">${v.number_plate}</p></div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-end mb-3 pb-3 border-b border-white/5">
+                                <div><p class="text-[10px] text-gray-500 uppercase font-bold">Daily Rate</p><span class="text-green-400 font-bold text-xl">₹${v.rate_per_day}</span></div>
+                                <span class="text-xs border border-green-500/30 text-green-400 bg-green-500/10 px-2 py-1 rounded">${v.status}</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center text-xs text-gray-400 mb-4"><div class="bg-white/5 rounded p-1">${v.fuel_type}</div><div class="bg-white/5 rounded p-1">${v.transmission}</div><div class="bg-white/5 rounded p-1">${v.seats} Seats</div></div>
+                            <div class="flex gap-2">
+                                <button onclick="viewVehicle(${v.id})" class="flex-1 bg-white/10 hover:bg-blue-500/20 text-blue-200 py-2 rounded-lg text-xs font-bold transition border border-white/5"><i class="fa-solid fa-eye"></i> View</button>
+                                <button onclick="editVehicle(${v.id})" class="flex-1 bg-white/10 hover:bg-yellow-500/20 text-yellow-200 py-2 rounded-lg text-xs font-bold transition border border-white/5"><i class="fa-solid fa-pen"></i> Edit</button>
+                                <button onclick="deleteVehicle(${v.id})" class="flex-1 bg-white/10 hover:bg-red-500/20 text-red-200 py-2 rounded-lg text-xs font-bold transition border border-white/5"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            } catch { console.error("Fetch Error"); }
+        }
+
+        async function deleteVehicle(id) {
+            if (!confirm("Delete vehicle?")) return;
+            try { await fetch(`${API_BASE_URL}/rental/vehicles?id=${id}`, { method: 'DELETE' }); fetchFleet(); } catch { alert("Error"); }
+        }
+
+        async function fetchProfile() {
+            const uid = localStorage.getItem('rental_user_id');
+            try {
+                const res = await fetch(`${API_BASE_URL}/rental/profile?user_id=${uid}`);
+                if (res.ok) {
+                    const d = await res.json();
+                    document.getElementById('profAgency').value = d.agency_name || '';
+                    document.getElementById('profCity').value = d.city || '';
+                    document.getElementById('profState').value = d.state || '';
+                    document.getElementById('profDistrict').value = d.district || '';
+                    document.getElementById('profAddress').value = d.address || '';
+                    document.getElementById('agency-name-display').innerText = d.agency_name || 'Manager';
+
+                    if (d.agency_image) {
+                        document.getElementById('profImgPreview').src = d.agency_image;
+                        agencyImageBase64 = d.agency_image;
+                    }
+
+                    const lat = parseFloat(d.latitude) || 20.5937;
+                    const lng = parseFloat(d.longitude) || 78.9629;
+                    document.getElementById('profLat').value = d.latitude;
+                    document.getElementById('profLng').value = d.longitude;
+                    initMap(lat, lng);
+                }
+            } catch { }
+        }
+
+        function enableEdit() {
+            document.querySelectorAll('#profile-form input, #profile-form textarea').forEach(i => i.disabled = false);
+            document.getElementById('profAgency').disabled = false;
+            document.getElementById('btn-detect-loc').disabled = false;
+            document.getElementById('profImgInput').disabled = false;
+            document.getElementById('profImgOverlay').classList.remove('hidden');
+            document.getElementById('btn-edit-profile').classList.add('hidden');
+            document.getElementById('btn-save-profile').classList.remove('hidden');
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const uid = localStorage.getItem('rental_user_id');
+            const data = {
+                user_id: uid,
+                agency_name: document.getElementById('profAgency').value,
+                city: document.getElementById('profCity').value,
+                state: document.getElementById('profState').value,
+                district: document.getElementById('profDistrict').value,
+                address: document.getElementById('profAddress').value,
+                latitude: document.getElementById('profLat').value,
+                longitude: document.getElementById('profLng').value,
+                agency_image: agencyImageBase64
+            };
+            try {
+                await fetch(`${API_BASE_URL}/rental/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                alert("Saved");
+                document.querySelectorAll('#profile-form input, #profile-form textarea').forEach(i => i.disabled = true);
+                document.getElementById('profImgInput').disabled = true;
+                document.getElementById('profImgOverlay').classList.add('hidden');
+                document.getElementById('btn-detect-loc').disabled = true;
+                document.getElementById('btn-edit-profile').classList.remove('hidden');
+                document.getElementById('btn-save-profile').classList.add('hidden');
+                document.getElementById('agency-name-display').innerText = data.agency_name;
+            } catch { alert("Error"); }
+        }
+
+        function handleLogout() { localStorage.removeItem('rental_user_id'); location.reload(); }
+        function initChart() { /* ...chart setup... */ }
+
+        window.onload = function () {
+            if (localStorage.getItem('rental_user_id')) {
+                document.getElementById('auth-view').classList.add('hidden');
+                document.getElementById('dashboard-view').classList.remove('hidden');
+                switchDashTab('home');
+                initChart();
+            }
+            // Hide loading screen
+            const loader = document.getElementById('page-loader');
+            if (loader) { loader.classList.add('fade-out'); setTimeout(() => loader.remove(), 500); }
+        }
+    </script>
+    <script src="theme.js"></script>
+</body>
+
+</html>
